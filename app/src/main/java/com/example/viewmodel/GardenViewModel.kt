@@ -713,6 +713,7 @@ class GardenViewModel(
                     healthStatus = mappedHealth,
                     recommendedIntervalDays = result.recommendedCheckIntervalDays
                 )
+                refreshHomeWidgets()
 
                 _recoveryState.value = RecoveryCompareUiState.Success(result, loggedToTimeline = true)
                 _snackbarMessage.tryEmit("Recovery check logged for ${plant.name}")
@@ -785,6 +786,7 @@ class GardenViewModel(
                 healthStatus = healthStatus,
                 recommendedIntervalDays = nextInterval
             )
+            refreshHomeWidgets()
             _recoveryState.value = RecoveryCompareUiState.Success(
                 result = RecoveryComparisonResult(
                     verdict = verdict,
@@ -818,14 +820,15 @@ class GardenViewModel(
             val plants = gardenState.value.allPlants
             when (val parsed = OfflineBotanicalEngine.parseVoiceCommand(cleaned, plants)) {
                 is VoiceActionResult.LogWatered -> {
-                    repository.logWatered(parsed.plant)
+                    val updated = repository.logWatered(parsed.plant)
+                    NotificationHelper.cancelPlantNotification(appContext, parsed.plant.id)
                     refreshHomeWidgets()
                     eventTracker.recordEvent(
                         type = AppEventType.VOICE_CHECKIN,
                         metadata = "action=watered plant=${parsed.plant.name}",
                         moment = TriggerMoment.CARE_ACTION
                     )
-                    val reply = "Logged watering for ${parsed.plant.name}. Next soil check in ${parsed.plant.computedIntervalDays} days."
+                    val reply = "Logged watering for ${parsed.plant.name}. Next soil check in ${updated.computedIntervalDays} days."
                     _voiceCoachState.value = VoiceCoachUiState.Result(
                         spokenCommand = cleaned,
                         replyText = reply,
@@ -837,6 +840,7 @@ class GardenViewModel(
 
                 is VoiceActionResult.LogStillDamp -> {
                     repository.logStillDamp(parsed.plant)
+                    NotificationHelper.cancelPlantNotification(appContext, parsed.plant.id)
                     refreshHomeWidgets()
                     eventTracker.recordEvent(
                         type = AppEventType.VOICE_CHECKIN,
@@ -854,14 +858,15 @@ class GardenViewModel(
                 }
 
                 is VoiceActionResult.LogDryEarly -> {
-                    repository.logDryEarly(parsed.plant)
+                    val updated = repository.logDryEarly(parsed.plant)
+                    NotificationHelper.cancelPlantNotification(appContext, parsed.plant.id)
                     refreshHomeWidgets()
                     eventTracker.recordEvent(
                         type = AppEventType.VOICE_CHECKIN,
                         metadata = "action=dry_early plant=${parsed.plant.name}",
                         moment = TriggerMoment.CARE_ACTION
                     )
-                    val reply = "Logged dry early for ${parsed.plant.name}. Watered now and shortened future cadence."
+                    val reply = "Logged dry early for ${parsed.plant.name}. Watered now and shortened cadence to every ${updated.computedIntervalDays} days."
                     _voiceCoachState.value = VoiceCoachUiState.Result(
                         spokenCommand = cleaned,
                         replyText = reply,
@@ -971,7 +976,7 @@ class GardenViewModel(
                 photoUri = photoUri,
                 notes = notes
             )
-            val totalPlants = gardenState.value.allPlants.size + 1
+            val totalPlants = repository.getAllPlantsSnapshot().size
             refreshHomeWidgets()
             eventTracker.updatePlantCount(totalPlants)
             eventTracker.recordEvent(

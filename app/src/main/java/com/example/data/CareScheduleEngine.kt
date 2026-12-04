@@ -268,4 +268,15 @@ object CareScheduleEngine {
             else -> "Check in ${days}d"
         }
     }
+
+    fun formatCompactCheckStatus(nextCheckAt: Long, nowMillis: Long = System.currentTimeMillis()): String {
+        val days = daysUntilCheck(nextCheckAt, nowMillis)
+        return when {
+            days < -1 -> "Overdue ${-days}d"
+            days == -1 -> "Overdue 1d"
+            days == 0 -> "Today"
+            days == 1 -> "Tomorrow"
+            else -> "In ${days}d"
+        }
+    }
 }

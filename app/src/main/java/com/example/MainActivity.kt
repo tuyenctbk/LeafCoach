@@ -4,14 +4,21 @@ import android.app.PendingIntent
 import android.content.Intent
 import android.nfc.NfcAdapter
 import android.os.Bundle
+import android.graphics.Color as AndroidColor
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
@@ -41,6 +48,7 @@ import androidx.compose.material.icons.outlined.WaterDrop
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -59,7 +67,6 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -165,7 +172,7 @@ class MainActivity : ComponentActivity() {
 
         doctorViewModel = ViewModelProvider(
             this,
-            PlantDoctorViewModel.Factory(doctorService, repository, quotaManager, eventTracker)
+            PlantDoctorViewModel.Factory(applicationContext, doctorService, repository, quotaManager, eventTracker)
         )[PlantDoctorViewModel::class.java]
 
         MorningCheckInScheduler.syncSchedule(applicationContext)
@@ -179,9 +186,21 @@ class MainActivity : ComponentActivity() {
                 var showSplash by rememberSaveable { mutableStateOf(true) }
                 val isDark = isSystemInDarkTheme()
                 val view = LocalView.current
-                SideEffect {
-                    val controller = WindowInsetsControllerCompat(window, view)
+                LaunchedEffect(isDark, showSplash) {
                     val useLightSystemBars = !isDark && !showSplash
+                    enableEdgeToEdge(
+                        statusBarStyle = if (useLightSystemBars) {
+                            SystemBarStyle.light(AndroidColor.TRANSPARENT, AndroidColor.TRANSPARENT)
+                        } else {
+                            SystemBarStyle.dark(AndroidColor.TRANSPARENT)
+                        },
+                        navigationBarStyle = if (useLightSystemBars) {
+                            SystemBarStyle.light(AndroidColor.TRANSPARENT, AndroidColor.TRANSPARENT)
+                        } else {
+                            SystemBarStyle.dark(AndroidColor.TRANSPARENT)
+                        }
+                    )
+                    val controller = WindowInsetsControllerCompat(window, view)
                     controller.isAppearanceLightStatusBars = useLightSystemBars
                     controller.isAppearanceLightNavigationBars = useLightSystemBars
                 }
@@ -389,28 +408,43 @@ private fun LeafCoachAppShell(
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(10.dp)
                             ) {
-                                Image(
-                                    painter = painterResource(id = R.drawable.img_leafcoach_emblem_1796290687905),
-                                    contentDescription = null,
-                                    contentScale = ContentScale.Crop,
-                                    modifier = Modifier
-                                        .size(32.dp)
-                                        .clip(CircleShape)
-                                )
-                                Column {
-                                    Text(
-                                        text = titleText,
-                                        style = MaterialTheme.typography.titleLarge,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis
+                                Surface(
+                                    shape = CircleShape,
+                                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.25f)),
+                                    modifier = Modifier.size(36.dp)
+                                ) {
+                                    Image(
+                                        painter = painterResource(id = R.drawable.img_leafcoach_emblem_1796290687905),
+                                        contentDescription = null,
+                                        contentScale = ContentScale.Crop,
+                                        modifier = Modifier
+                                            .fillMaxSize()
+                                            .clip(CircleShape)
                                     )
-                                    Text(
-                                        text = subtitleText,
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis
-                                    )
+                                }
+                                AnimatedContent(
+                                    targetState = titleText to subtitleText,
+                                    transitionSpec = {
+                                        fadeIn(tween(200, easing = FastOutSlowInEasing)) togetherWith
+                                            fadeOut(tween(130))
+                                    },
+                                    label = "topbar_title_transition"
+                                ) { (title, subtitle) ->
+                                    Column {
+                                        Text(
+                                            text = title,
+                                            style = MaterialTheme.typography.titleLarge,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis
+                                        )
+                                        Text(
+                                            text = subtitle,
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis
+                                        )
+                                    }
                                 }
                             }
                         },
@@ -461,50 +495,54 @@ private fun LeafCoachAppShell(
                         colors = TopAppBarDefaults.topAppBarColors(
                             containerColor = MaterialTheme.colorScheme.background,
                             titleContentColor = MaterialTheme.colorScheme.onBackground
-                        ),
-                        windowInsets = WindowInsets(0, 0, 0, 0)
+                        )
                     )
                 }
             },
             bottomBar = {
                 if (!useNavRail && isTopLevelRoute) {
-                    NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
-                        TOP_DESTINATIONS.forEach { dest ->
-                            val selected = currentRoute == dest.route
-                            val badgeCount = when (dest.route) {
-                                ROUTE_TODAY -> gardenState.dueTodayOrOverdue.size
-                                ROUTE_DOCTOR -> pendingDrafts.size
-                                else -> 0
-                            }
-                            NavigationBarItem(
-                                selected = selected,
-                                onClick = { navigateTopLevel(dest.route) },
-                                icon = {
-                                    val destLabel = stringResource(dest.labelResId)
-                                    BadgedBox(
-                                        badge = {
-                                            if (badgeCount > 0) {
-                                                Badge(
-                                                    containerColor = if (dest.route == ROUTE_TODAY) {
-                                                        MaterialTheme.colorScheme.secondary
-                                                    } else {
-                                                        MaterialTheme.colorScheme.primary
+                    Column {
+                        HorizontalDivider(
+                            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f)
+                        )
+                        NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
+                            TOP_DESTINATIONS.forEach { dest ->
+                                val selected = currentRoute == dest.route
+                                val badgeCount = when (dest.route) {
+                                    ROUTE_TODAY -> gardenState.dueTodayOrOverdue.size
+                                    ROUTE_DOCTOR -> pendingDrafts.size
+                                    else -> 0
+                                }
+                                NavigationBarItem(
+                                    selected = selected,
+                                    onClick = { navigateTopLevel(dest.route) },
+                                    icon = {
+                                        val destLabel = stringResource(dest.labelResId)
+                                        BadgedBox(
+                                            badge = {
+                                                if (badgeCount > 0) {
+                                                    Badge(
+                                                        containerColor = if (dest.route == ROUTE_TODAY) {
+                                                            MaterialTheme.colorScheme.secondary
+                                                        } else {
+                                                            MaterialTheme.colorScheme.primary
+                                                        }
+                                                    ) {
+                                                        Text(if (badgeCount > 9) "9+" else "$badgeCount")
                                                     }
-                                                ) {
-                                                    Text(if (badgeCount > 9) "9+" else "$badgeCount")
                                                 }
                                             }
+                                        ) {
+                                            Icon(
+                                                imageVector = if (selected) dest.selectedIcon else dest.unselectedIcon,
+                                                contentDescription = destLabel
+                                            )
                                         }
-                                    ) {
-                                        Icon(
-                                            imageVector = if (selected) dest.selectedIcon else dest.unselectedIcon,
-                                            contentDescription = destLabel
-                                        )
-                                    }
-                                },
-                                label = { Text(stringResource(dest.labelResId)) },
-                                modifier = Modifier.testTag("nav_${dest.route}")
-                            )
+                                    },
+                                    label = { Text(stringResource(dest.labelResId)) },
+                                    modifier = Modifier.testTag("nav_${dest.route}")
+                                )
+                            }
                         }
                     }
                 }
@@ -560,10 +598,16 @@ private fun LeafCoachAppShell(
                 NavHost(
                     navController = navController,
                     startDestination = ROUTE_TODAY,
-                    enterTransition = { fadeIn(tween(220)) },
-                    exitTransition = { fadeOut(tween(160)) },
-                    popEnterTransition = { fadeIn(tween(200)) },
-                    popExitTransition = { fadeOut(tween(160)) },
+                    enterTransition = {
+                        fadeIn(tween(230, easing = FastOutSlowInEasing)) +
+                            scaleIn(initialScale = 0.985f, animationSpec = tween(230, easing = FastOutSlowInEasing))
+                    },
+                    exitTransition = { fadeOut(tween(150)) },
+                    popEnterTransition = {
+                        fadeIn(tween(210, easing = FastOutSlowInEasing)) +
+                            scaleIn(initialScale = 0.985f, animationSpec = tween(210, easing = FastOutSlowInEasing))
+                    },
+                    popExitTransition = { fadeOut(tween(150)) },
                     modifier = Modifier.weight(1f).fillMaxSize()
                 ) {
                     composable(ROUTE_TODAY) {
@@ -751,6 +795,7 @@ private fun LeafCoachAppShell(
     if (showAddPlantSheet) {
         PlantFormBottomSheet(
             prefillSpecies = addPlantPrefill,
+            roomMicroclimates = roomMicroclimates,
             snapToAddState = snapToAddState,
             onSnapToAddPhoto = { uri -> gardenViewModel.runSnapToAdd(context, uri) },
             onClearSnapToAdd = { gardenViewModel.clearSnapToAddState() },

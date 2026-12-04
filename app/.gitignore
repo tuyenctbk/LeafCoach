@@ -1,1 +1,9 @@
 /build
+build/
+*.apk
+*.aab
+*.iml
+.cxx/
+.DS_Store
+google-services.json
+release/

@@ -451,7 +451,10 @@ fun AiQuotaAndByokCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.weight(1f)
+                ) {
                     Icon(
                         Icons.Filled.AutoAwesome,
                         contentDescription = null,
@@ -471,6 +474,7 @@ fun AiQuotaAndByokCard(
                         )
                     }
                 }
+                Spacer(Modifier.width(8.dp))
                 AiTierBadgeChip(
                     tier = when {
                         quota.isUsingByok -> AiTierUsed.BYOK_CLOUD
@@ -505,6 +509,8 @@ fun AiQuotaAndByokCard(
                     }
                     LinearProgressIndicator(
                         progress = { animatedVisionProgress },
+                        trackColor = MaterialTheme.colorScheme.surfaceVariant,
+                        drawStopIndicator = {},
                         modifier = Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(999.dp))
                     )
                     Spacer(Modifier.height(4.dp))
@@ -521,6 +527,8 @@ fun AiQuotaAndByokCard(
                     }
                     LinearProgressIndicator(
                         progress = { animatedChatProgress },
+                        trackColor = MaterialTheme.colorScheme.surfaceVariant,
+                        drawStopIndicator = {},
                         modifier = Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(999.dp))
                     )
                 }

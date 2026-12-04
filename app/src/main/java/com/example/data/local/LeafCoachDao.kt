@@ -54,6 +54,9 @@ interface LeafCoachDao {
     @Query("DELETE FROM diagnoses WHERE id = :diagnosisId")
     suspend fun deleteDiagnosisById(diagnosisId: Long)
 
+    @Query("UPDATE diagnoses SET plantId = NULL WHERE plantId = :plantId")
+    suspend fun unlinkDiagnosesForPlant(plantId: Long)
+
     @Query("SELECT * FROM pending_triage_drafts ORDER BY createdAt DESC")
     fun observePendingDrafts(): Flow<List<PendingTriageDraftEntity>>
 
@@ -62,6 +65,9 @@ interface LeafCoachDao {
 
     @Query("DELETE FROM pending_triage_drafts WHERE id = :draftId")
     suspend fun deletePendingDraftById(draftId: Long)
+
+    @Query("DELETE FROM pending_triage_drafts WHERE plantId = :plantId")
+    suspend fun deletePendingDraftsForPlant(plantId: Long)
 
     @Query("SELECT * FROM app_events ORDER BY timestamp DESC LIMIT 120")
     fun observeRecentAppEvents(): Flow<List<AppEventEntity>>

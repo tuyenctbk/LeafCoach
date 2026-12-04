@@ -496,6 +496,7 @@ fun HydrationCycleProgressBar(
             progress = { animatedFraction },
             color = barColor,
             trackColor = MaterialTheme.colorScheme.surfaceVariant,
+            drawStopIndicator = {},
             modifier = Modifier
                 .fillMaxWidth()
                 .height(7.dp)

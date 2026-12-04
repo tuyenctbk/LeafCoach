@@ -189,11 +189,11 @@ fun CameraLightPreviewView(
                             val iso = latestIso.get()
                             val hasExposureMeta = aperture != null && exposureNs != null && iso != null
 
-                            val rawLux = if (hasExposureMeta) {
+                            val rawLux = if (aperture != null && exposureNs != null && iso != null) {
                                 CameraLightMeterEngine.estimateLuxFromExposure(
-                                    aperture = aperture!!,
-                                    exposureTimeNs = exposureNs!!,
-                                    iso = iso!!,
+                                    aperture = aperture,
+                                    exposureTimeNs = exposureNs,
+                                    iso = iso,
                                     avgLumaNormalized = avgLuma
                                 )
                             } else {

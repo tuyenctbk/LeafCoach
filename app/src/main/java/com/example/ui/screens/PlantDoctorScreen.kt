@@ -9,6 +9,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
@@ -97,6 +98,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -285,23 +287,21 @@ fun PlantDoctorScreen(
                 elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Box(modifier = Modifier.fillMaxWidth().height(152.dp)) {
+                Box(modifier = Modifier.fillMaxWidth().heightIn(min = 156.dp)) {
                     Image(
                         painter = painterResource(id = R.drawable.img_triage_banner_1796210896512),
                         contentDescription = "Botanical loupe inspecting a leaf",
                         contentScale = ContentScale.Crop,
-                        modifier = Modifier.fillMaxSize()
+                        modifier = Modifier.matchParentSize()
                     )
                     Box(
                         modifier = Modifier
-                            .fillMaxSize()
+                            .matchParentSize()
                             .background(
                                 Brush.horizontalGradient(
-                                    colors = listOf(
-                                        MaterialTheme.colorScheme.surface.copy(alpha = 0.95f),
-                                        MaterialTheme.colorScheme.surface.copy(alpha = 0.68f),
-                                        Color.Transparent
-                                    )
+                                    0.0f to MaterialTheme.colorScheme.surface.copy(alpha = 0.96f),
+                                    0.60f to MaterialTheme.colorScheme.surface.copy(alpha = 0.72f),
+                                    1.0f to Color.Transparent
                                 )
                             )
                     )
@@ -524,12 +524,44 @@ fun PlantDoctorScreen(
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         SoilMoistureState.entries.forEach { state ->
-                            FilterChip(
-                                selected = form.soilState == state,
-                                onClick = { doctorViewModel.setSoilState(state) },
-                                label = { Text(state.label, style = MaterialTheme.typography.labelMedium) },
-                                modifier = Modifier.weight(1f).testTag("soil_chip_${state.name.lowercase()}")
+                            val isSelected = form.soilState == state
+                            val chipBg by animateColorAsState(
+                                targetValue = if (isSelected) MaterialTheme.colorScheme.secondaryContainer
+                                else MaterialTheme.colorScheme.surface,
+                                animationSpec = tween(200),
+                                label = "soil_chip_bg"
                             )
+                            val chipBorder by animateColorAsState(
+                                targetValue = if (isSelected) MaterialTheme.colorScheme.secondary
+                                else MaterialTheme.colorScheme.outlineVariant,
+                                animationSpec = tween(200),
+                                label = "soil_chip_border"
+                            )
+                            Surface(
+                                onClick = { doctorViewModel.setSoilState(state) },
+                                shape = RoundedCornerShape(12.dp),
+                                color = chipBg,
+                                border = BorderStroke(1.dp, chipBorder),
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .heightIn(min = 44.dp)
+                                    .testTag("soil_chip_${state.name.lowercase()}")
+                            ) {
+                                Box(
+                                    contentAlignment = Alignment.Center,
+                                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 10.dp)
+                                ) {
+                                    Text(
+                                        text = state.label,
+                                        style = MaterialTheme.typography.labelMedium,
+                                        color = if (isSelected) MaterialTheme.colorScheme.onSecondaryContainer
+                                        else MaterialTheme.colorScheme.onSurfaceVariant,
+                                        maxLines = 1,
+                                        softWrap = false,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                }
+                            }
                         }
                     }
 
@@ -799,15 +831,19 @@ fun PlantDoctorScreen(
                             ) {
                                 Surface(
                                     color = catColor.copy(alpha = 0.14f),
-                                    shape = RoundedCornerShape(999.dp)
+                                    shape = RoundedCornerShape(999.dp),
+                                    modifier = Modifier.weight(1f, fill = false)
                                 ) {
                                     Text(
                                         text = "${res.category.replace('_', ' ')} · ${res.confidence.uppercase()} CONFIDENCE",
                                         style = MaterialTheme.typography.labelSmall,
                                         color = catColor,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
                                         modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
                                     )
                                 }
+                                Spacer(Modifier.width(8.dp))
                                 TextButton(onClick = { doctorViewModel.resetTriage() }) {
                                     Text(stringResource(R.string.btn_new_scan))
                                 }
@@ -1451,7 +1487,7 @@ private fun PastDiagnosisCard(
         shape = RoundedCornerShape(18.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-        modifier = modifier.fillMaxWidth()
+        modifier = modifier.fillMaxWidth().animateContentSize()
     ) {
         Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {

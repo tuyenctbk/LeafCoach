@@ -87,7 +87,7 @@ class PlantRepository(private val dao: LeafCoachDao) {
         return newId
     }
 
-    suspend fun logWatered(plant: PlantEntity) {
+    suspend fun logWatered(plant: PlantEntity): PlantEntity {
         val now = System.currentTimeMillis()
         val microclimate = dao.getRoomMicroclimate(plant.roomLocation)
         val breakdown = CareScheduleEngine.calculateForPlant(plant, microclimate)
@@ -105,13 +105,14 @@ class PlantRepository(private val dao: LeafCoachDao) {
                 timestamp = now
             )
         )
+        return updated
     }
 
     /**
      * Check-Back Wedge: User felt the soil and it is still damp -> do NOT water!
      * Push next check back +3 days and gently calibrate learned interval (+1 day).
      */
-    suspend fun logStillDamp(plant: PlantEntity) {
+    suspend fun logStillDamp(plant: PlantEntity): PlantEntity {
         val now = System.currentTimeMillis()
         val microclimate = dao.getRoomMicroclimate(plant.roomLocation)
         val newDrift = (plant.learnedDriftDays + 1).coerceAtMost(7)
@@ -132,22 +133,22 @@ class PlantRepository(private val dao: LeafCoachDao) {
                 timestamp = now
             )
         )
+        return updated
     }
 
     /**
-     * Check-Back Wedge: Soil dried earlier than expected -> water now and tighten learned interval (-1 day).
+     * Check-Back Wedge: Soil dried earlier than expected -> water now and tighten learned interval (-2 days).
      */
-    suspend fun logDryEarly(plant: PlantEntity) {
+    suspend fun logDryEarly(plant: PlantEntity): PlantEntity {
         val now = System.currentTimeMillis()
         val microclimate = dao.getRoomMicroclimate(plant.roomLocation)
-        val newDrift = (plant.learnedDriftDays - 1).coerceAtLeast(-5)
+        val newDrift = (plant.learnedDriftDays - 2).coerceAtLeast(-6)
         val withDrift = plant.copy(learnedDriftDays = newDrift)
         val breakdown = CareScheduleEngine.calculateForPlant(withDrift, microclimate)
-        val nextInterval = (breakdown.computedDays - 1).coerceAtLeast(2)
         val updated = withDrift.copy(
             computedIntervalDays = breakdown.computedDays,
             lastWateredAt = now,
-            nextCheckAt = now + nextInterval * CareScheduleEngine.DAY_MILLIS
+            nextCheckAt = now + breakdown.computedDays * CareScheduleEngine.DAY_MILLIS
         )
         dao.updatePlant(updated)
         dao.insertCareLog(
@@ -155,10 +156,11 @@ class PlantRepository(private val dao: LeafCoachDao) {
                 plantId = plant.id,
                 actionType = CareActionType.DRY_EARLY.name,
                 deltaDays = -2,
-                note = "Dried out early — watered now and shortened future check cadence.",
+                note = "Dried out early — watered now and shortened check cadence to every ${breakdown.computedDays}d.",
                 timestamp = now
             )
         )
+        return updated
     }
 
     suspend fun logFertilized(plant: PlantEntity) {
@@ -274,7 +276,7 @@ class PlantRepository(private val dao: LeafCoachDao) {
         plant: PlantEntity,
         healthStatus: HealthStatus,
         recommendedBaseDays: Int?
-    ) {
+    ): PlantEntity {
         val newBase = recommendedBaseDays?.coerceIn(2, 30) ?: plant.baseWaterDays
         val microclimate = dao.getRoomMicroclimate(plant.roomLocation)
         val candidate = plant.copy(
@@ -282,22 +284,29 @@ class PlantRepository(private val dao: LeafCoachDao) {
             healthStatus = healthStatus.name
         )
         val breakdown = CareScheduleEngine.calculateForPlant(candidate, microclimate)
+        val updated = candidate.copy(
+            computedIntervalDays = breakdown.computedDays,
+            nextCheckAt = plant.lastWateredAt + breakdown.computedDays * CareScheduleEngine.DAY_MILLIS
+        )
+        dao.updatePlant(updated)
+        return updated
+    }
+
+    suspend fun updatePlant(plant: PlantEntity) {
+        val microclimate = dao.getRoomMicroclimate(plant.roomLocation)
+        val breakdown = CareScheduleEngine.calculateForPlant(plant, microclimate)
         dao.updatePlant(
-            candidate.copy(
+            plant.copy(
                 computedIntervalDays = breakdown.computedDays,
                 nextCheckAt = plant.lastWateredAt + breakdown.computedDays * CareScheduleEngine.DAY_MILLIS
             )
         )
     }
 
-    suspend fun updatePlant(plant: PlantEntity) {
-        val microclimate = dao.getRoomMicroclimate(plant.roomLocation)
-        val breakdown = CareScheduleEngine.calculateForPlant(plant, microclimate)
-        dao.updatePlant(plant.copy(computedIntervalDays = breakdown.computedDays))
-    }
-
     suspend fun deletePlant(plantId: Long) {
         dao.deleteCareLogsForPlant(plantId)
+        dao.deletePendingDraftsForPlant(plantId)
+        dao.unlinkDiagnosesForPlant(plantId)
         dao.deletePlantById(plantId)
     }
 

@@ -116,7 +116,7 @@ object NotificationHelper {
         )
 
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
-            .setSmallIcon(R.drawable.ic_launcher_foreground)
+            .setSmallIcon(R.drawable.ic_notif_leaf)
             .setContentTitle(title)
             .setContentText(body)
             .setStyle(NotificationCompat.BigTextStyle().bigText(body))
@@ -125,7 +125,7 @@ object NotificationHelper {
             .setGroup(GROUP_KEY_PLANT_CHECKS)
             .setAutoCancel(true)
             .addAction(0, context.getString(R.string.action_watered), wateredPendingIntent)
-            .addAction(0, context.getString(R.string.action_still_damp_2d), dampPendingIntent)
+            .addAction(0, context.getString(R.string.action_still_damp), dampPendingIntent)
             .build()
 
         return try {
@@ -143,7 +143,7 @@ object NotificationHelper {
                     PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
                 )
                 val summary = NotificationCompat.Builder(context, CHANNEL_ID)
-                    .setSmallIcon(R.drawable.ic_launcher_foreground)
+                    .setSmallIcon(R.drawable.ic_notif_leaf)
                     .setContentTitle(context.getString(R.string.notif_summary_many_title, totalDueCount))
                     .setContentText(context.getString(R.string.notif_summary_many_body))
                     .setContentIntent(summaryPendingIntent)
@@ -191,7 +191,7 @@ object NotificationHelper {
         )
 
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
-            .setSmallIcon(R.drawable.ic_launcher_foreground)
+            .setSmallIcon(R.drawable.ic_notif_leaf)
             .setContentTitle(title)
             .setContentText(body)
             .setStyle(NotificationCompat.BigTextStyle().bigText(body))

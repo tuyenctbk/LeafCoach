@@ -39,6 +39,8 @@ import com.example.data.CareScheduleEngine
 import com.example.data.PlantRepository
 import com.example.data.local.LeafCoachDatabase
 import com.example.data.local.PlantEntity
+import com.example.util.NotificationHelper
+import com.example.worker.PlantReminderScheduler
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -338,7 +340,9 @@ class WaterPlantWidgetAction : ActionCallback {
             val db = LeafCoachDatabase.getInstance(context)
             val repo = PlantRepository(db.dao())
             val plant = repo.getPlantById(plantId) ?: return@withContext
-            repo.logWatered(plant)
+            val updated = repo.logWatered(plant)
+            NotificationHelper.cancelPlantNotification(context, plantId)
+            PlantReminderScheduler.scheduleForPlant(context, updated)
         }
         LeafCoachWidget.refreshAll(context)
     }
@@ -355,7 +359,9 @@ class StillDampWidgetAction : ActionCallback {
             val db = LeafCoachDatabase.getInstance(context)
             val repo = PlantRepository(db.dao())
             val plant = repo.getPlantById(plantId) ?: return@withContext
-            repo.logStillDamp(plant)
+            val updated = repo.logStillDamp(plant)
+            NotificationHelper.cancelPlantNotification(context, plantId)
+            PlantReminderScheduler.scheduleForPlant(context, updated)
         }
         LeafCoachWidget.refreshAll(context)
     }

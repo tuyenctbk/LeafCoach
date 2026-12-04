@@ -59,6 +59,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.R
 import com.example.data.CareScheduleEngine
@@ -641,7 +642,7 @@ fun RoomMicroclimatesSection(
                         width = if (isSelected) 1.5.dp else 1.dp,
                         color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant
                     ),
-                    modifier = Modifier.width(236.dp).testTag("room_microclimate_card_${roomName.lowercase().replace(' ', '_')}")
+                    modifier = Modifier.width(276.dp).testTag("room_microclimate_card_${roomName.lowercase().replace(' ', '_')}")
                 ) {
                     Column(
                         modifier = Modifier.padding(12.dp),
@@ -656,7 +657,8 @@ fun RoomMicroclimatesSection(
                                 Text(
                                     text = roomName,
                                     style = MaterialTheme.typography.titleSmall,
-                                    maxLines = 1
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
                                 )
                                 Text(
                                     text = buildString {
@@ -666,7 +668,9 @@ fun RoomMicroclimatesSection(
                                         }
                                     },
                                     style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
                                 )
                             }
                             if (climate?.measuredLux != null) {
@@ -679,11 +683,18 @@ fun RoomMicroclimatesSection(
                             }
                         }
 
-                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             FilterChip(
                                 selected = hasRadiator,
                                 onClick = { onToggleRadiator(roomName, !hasRadiator) },
-                                label = { Text(stringResource(R.string.chip_dry_heat), style = MaterialTheme.typography.labelSmall) },
+                                label = {
+                                    Text(
+                                        text = stringResource(R.string.chip_dry_heat),
+                                        style = MaterialTheme.typography.labelMedium,
+                                        maxLines = 1,
+                                        softWrap = false
+                                    )
+                                },
                                 leadingIcon = {
                                     Icon(
                                         Icons.Filled.LocalFireDepartment,
@@ -695,7 +706,14 @@ fun RoomMicroclimatesSection(
                             FilterChip(
                                 selected = hasHumidifier,
                                 onClick = { onToggleHumidifier(roomName, !hasHumidifier) },
-                                label = { Text(stringResource(R.string.chip_humidifier), style = MaterialTheme.typography.labelSmall) },
+                                label = {
+                                    Text(
+                                        text = stringResource(R.string.chip_humidifier),
+                                        style = MaterialTheme.typography.labelMedium,
+                                        maxLines = 1,
+                                        softWrap = false
+                                    )
+                                },
                                 leadingIcon = {
                                     Icon(
                                         Icons.Filled.WaterDrop,

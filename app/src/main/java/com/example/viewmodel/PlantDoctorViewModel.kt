@@ -28,6 +28,8 @@ import com.example.data.local.PotMaterial
 import com.example.data.local.SoilMix
 import com.example.data.local.SoilMoistureState
 import com.example.util.ImageUtils
+import com.example.widget.LeafCoachWidget
+import com.example.worker.PlantReminderScheduler
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -78,6 +80,7 @@ data class TriageFormState(
 )
 
 class PlantDoctorViewModel(
+    private val appContext: Context,
     private val doctorService: PlantDoctorService,
     private val repository: PlantRepository,
     private val quotaManager: AiQuotaManager,
@@ -440,13 +443,20 @@ class PlantDoctorViewModel(
             val status = when (currentSuccess.result.severity.uppercase()) {
                 "HIGH" -> HealthStatus.NEEDS_CARE
                 "MODERATE" -> HealthStatus.WATCH
-                else -> HealthStatus.THRIVING
+                else -> if (currentSuccess.result.category.equals("HEALTHY", ignoreCase = true)) {
+                    HealthStatus.THRIVING
+                } else {
+                    HealthStatus.WATCH
+                }
             }
-            repository.updatePlantHealthAndInterval(
+            val updated = repository.updatePlantHealthAndInterval(
                 plant = plant,
                 healthStatus = status,
                 recommendedBaseDays = currentSuccess.result.recommendedCheckIntervalDays
             )
+            _formState.update { it.copy(linkedPlant = updated) }
+            PlantReminderScheduler.scheduleForPlant(appContext, updated)
+            LeafCoachWidget.refreshAll(appContext)
             _triageState.value = currentSuccess.copy(appliedScheduleToPlant = true)
         }
     }
@@ -568,6 +578,7 @@ class PlantDoctorViewModel(
     }
 
     class Factory(
+        private val appContext: Context,
         private val doctorService: PlantDoctorService,
         private val repository: PlantRepository,
         private val quotaManager: AiQuotaManager,
@@ -575,7 +586,13 @@ class PlantDoctorViewModel(
     ) : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
         override fun <T : ViewModel> create(modelClass: Class<T>): T {
-            return PlantDoctorViewModel(doctorService, repository, quotaManager, eventTracker) as T
+            return PlantDoctorViewModel(
+                appContext = appContext.applicationContext,
+                doctorService = doctorService,
+                repository = repository,
+                quotaManager = quotaManager,
+                eventTracker = eventTracker
+            ) as T
         }
     }
 }

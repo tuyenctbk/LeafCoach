@@ -67,6 +67,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import com.example.R
@@ -290,24 +291,32 @@ private fun GardenPlantCard(
                     Text(
                         text = plant.name,
                         style = MaterialTheme.typography.titleLarge,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f)
                     )
+                    Spacer(Modifier.width(8.dp))
                     HealthStatusBadge(statusName = plant.healthStatus)
                 }
                 Text(
                     text = "${plant.species} · ${plant.roomLocation}",
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
                 )
                 Text(
                     text = "${plant.potDiameterInches}\" $potLabel · $soilLabel",
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
                 )
                 Spacer(Modifier.height(2.dp))
                 Row(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalAlignment = Alignment.CenterVertically
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.horizontalScroll(rememberScrollState())
                 ) {
                     Surface(
                         color = MaterialTheme.colorScheme.primaryContainer,
@@ -385,6 +394,7 @@ private fun GardenPlantCard(
 fun PlantFormBottomSheet(
     existingPlant: PlantEntity? = null,
     prefillSpecies: BotanicalSpecies? = null,
+    roomMicroclimates: List<RoomMicroclimateEntity> = emptyList(),
     snapToAddState: SnapToAddUiState = SnapToAddUiState.Idle,
     onSnapToAddPhoto: (Uri) -> Unit = {},
     onClearSnapToAdd: () -> Unit = {},
@@ -423,6 +433,9 @@ fun PlantFormBottomSheet(
 
     var name by remember(existingPlant, prefillSpecies) {
         mutableStateOf(existingPlant?.name ?: prefillSpecies?.commonName ?: "")
+    }
+    var nameAutoFilled by remember(existingPlant, prefillSpecies) {
+        mutableStateOf(existingPlant == null)
     }
     var speciesText by remember(existingPlant, prefillSpecies) {
         mutableStateOf(existingPlant?.species ?: prefillSpecies?.commonName ?: "")
@@ -467,7 +480,20 @@ fun PlantFormBottomSheet(
         else BotanicalCatalog.search(speciesText).take(8)
     }
 
-    val liveSchedule = remember(baseWaterDays, potMaterial, potDiameter, hasDrainage, soilMix, existingPlant) {
+    val matchedMicroclimate = remember(roomLocation, roomMicroclimates) {
+        val cleanRoom = roomLocation.trim().ifBlank { "Living Room" }
+        roomMicroclimates.firstOrNull { it.roomName.trim().equals(cleanRoom, ignoreCase = true) }
+    }
+
+    val liveSchedule = remember(
+        baseWaterDays,
+        potMaterial,
+        potDiameter,
+        hasDrainage,
+        soilMix,
+        existingPlant,
+        matchedMicroclimate
+    ) {
         CareScheduleEngine.calculateSchedule(
             baseWaterDays = baseWaterDays,
             potMaterial = potMaterial,
@@ -475,7 +501,8 @@ fun PlantFormBottomSheet(
             hasDrainage = hasDrainage,
             soilMix = soilMix,
             lastLuxReading = existingPlant?.lastLuxReading,
-            learnedDriftDays = existingPlant?.learnedDriftDays ?: 0
+            learnedDriftDays = existingPlant?.learnedDriftDays ?: 0,
+            microclimate = matchedMicroclimate
         )
     }
 
@@ -572,7 +599,7 @@ fun PlantFormBottomSheet(
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
             Text(
-                text = if (isEdit) stringResource(R.string.form_edit_title, existingPlant?.name.orEmpty())
+                text = if (existingPlant != null) stringResource(R.string.form_edit_title, existingPlant.name)
                 else stringResource(R.string.form_add_title),
                 style = MaterialTheme.typography.headlineMedium
             )
@@ -733,7 +760,10 @@ fun PlantFormBottomSheet(
 
             OutlinedTextField(
                 value = name,
-                onValueChange = { name = it },
+                onValueChange = {
+                    name = it
+                    nameAutoFilled = it.isBlank()
+                },
                 label = { Text(stringResource(R.string.label_nickname)) },
                 placeholder = { Text(stringResource(R.string.hint_nickname)) },
                 singleLine = true,
@@ -762,7 +792,10 @@ fun PlantFormBottomSheet(
                             selected = speciesText.equals(sp.commonName, ignoreCase = true),
                             onClick = {
                                 speciesText = sp.commonName
-                                if (name.isBlank()) name = sp.commonName
+                                if (name.isBlank() || nameAutoFilled) {
+                                    name = sp.commonName
+                                    nameAutoFilled = true
+                                }
                                 baseWaterDays = sp.baseWaterDays
                                 soilMix = when {
                                     sp.recommendedSoil.contains("Aroid", true) -> SoilMix.AROID_CHUNKY

@@ -70,6 +70,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -180,23 +181,22 @@ fun CareQueueScreen(
                 elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Box(modifier = Modifier.fillMaxWidth().height(184.dp)) {
+                Box(modifier = Modifier.fillMaxWidth().heightIn(min = 188.dp)) {
                     Image(
                         painter = painterResource(id = R.drawable.img_greenhouse_hero_1796210895219),
                         contentDescription = "Sunlit botanical windowsill with terracotta pots",
                         contentScale = ContentScale.Crop,
-                        modifier = Modifier.fillMaxSize()
+                        modifier = Modifier.matchParentSize()
                     )
                     Box(
                         modifier = Modifier
-                            .fillMaxSize()
+                            .matchParentSize()
                             .background(
                                 Brush.horizontalGradient(
-                                    colors = listOf(
-                                        MaterialTheme.colorScheme.background.copy(alpha = 0.96f),
-                                        MaterialTheme.colorScheme.background.copy(alpha = 0.74f),
-                                        Color.Transparent
-                                    )
+                                    0.0f to MaterialTheme.colorScheme.background.copy(alpha = 0.98f),
+                                    0.52f to MaterialTheme.colorScheme.background.copy(alpha = 0.90f),
+                                    0.74f to MaterialTheme.colorScheme.background.copy(alpha = 0.42f),
+                                    1.0f to Color.Transparent
                                 )
                             )
                     )
@@ -730,14 +730,20 @@ private fun DuePlantCheckCard(
                         Text(
                             text = plant.name,
                             style = MaterialTheme.typography.titleLarge,
-                            color = MaterialTheme.colorScheme.onSurface
+                            color = MaterialTheme.colorScheme.onSurface,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f)
                         )
+                        Spacer(Modifier.width(8.dp))
                         HealthStatusBadge(statusName = plant.healthStatus)
                     }
                     Text(
                         text = "${plant.species} · ${plant.roomLocation}",
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
                     )
                     Spacer(Modifier.height(4.dp))
                     Row(
@@ -819,13 +825,21 @@ private fun UpcomingPlantRow(
             )
             Spacer(Modifier.width(12.dp))
             Column(modifier = Modifier.weight(1f)) {
-                Text(text = plant.name, style = MaterialTheme.typography.titleMedium)
+                Text(
+                    text = plant.name,
+                    style = MaterialTheme.typography.titleMedium,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
                 Text(
                     text = "${plant.species} · ${stringResource(R.string.every_days, plant.computedIntervalDays)}",
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
                 )
             }
+            Spacer(Modifier.width(8.dp))
             Surface(
                 color = MaterialTheme.colorScheme.surfaceVariant,
                 shape = RoundedCornerShape(999.dp)

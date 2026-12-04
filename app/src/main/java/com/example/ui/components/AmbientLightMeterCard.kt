@@ -10,8 +10,10 @@ import android.hardware.SensorManager
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.horizontalScroll
@@ -26,6 +28,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -68,6 +71,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import com.example.R
@@ -134,7 +138,7 @@ fun AmbientLightMeterCard(
     val lightSensor = remember { sensorManager.getDefaultSensor(Sensor.TYPE_LIGHT) }
     var sensorLux by remember { mutableFloatStateOf(-1f) }
 
-    DisposableEffect(lightSensor, meterMode) {
+    DisposableEffect(lightSensor, meterMode, cameraActive, hasCameraPermission) {
         if (lightSensor == null || (meterMode == "CAMERA" && cameraActive && hasCameraPermission)) {
             onDispose { }
         } else {
@@ -163,17 +167,19 @@ fun AmbientLightMeterCard(
     }
 
     val hasLiveCameraReading = meterMode == "CAMERA" && cameraActive && hasCameraPermission && cameraTelemetry.lux > 0
-    val hasHardwareSensorReading = lightSensor != null && sensorLux >= 0f
+    val hasHardwareSensorReading = meterMode == "SENSOR" && lightSensor != null && sensorLux >= 0f
+    val hasAmbientFallbackSensor = meterMode == "CAMERA" && !cameraActive && lightSensor != null && sensorLux > 0f
     val activeLux = when {
         hasLiveCameraReading -> cameraTelemetry.lux
         hasHardwareSensorReading -> sensorLux.roundToInt()
+        hasAmbientFallbackSensor -> sensorLux.roundToInt()
         else -> estimatedLux
     }
     val sourceBadge = when {
         hasLiveCameraReading && isReadingLocked -> "CAMERA · LOCKED"
         hasLiveCameraReading && cameraTelemetry.usedExposureMetadata -> "CAMERA OPTICS"
         hasLiveCameraReading -> "CAMERA LUMA"
-        hasHardwareSensorReading -> "LIGHT SENSOR"
+        hasHardwareSensorReading || hasAmbientFallbackSensor -> "LIGHT SENSOR"
         else -> "WINDOW EST"
     }
     val (zoneTitle, zoneAdvice) = remember(activeLux) {
@@ -260,26 +266,29 @@ fun AmbientLightMeterCard(
                     color = MaterialTheme.colorScheme.secondaryContainer,
                     shape = RoundedCornerShape(999.dp),
                     modifier = Modifier
-                        .heightIn(min = 48.dp)
+                        .widthIn(min = 56.dp)
+                        .heightIn(min = 40.dp)
                         .testTag("light_unit_toggle")
                 ) {
                     Box(
                         contentAlignment = Alignment.Center,
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
+                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp)
                     ) {
                         Text(
-                            text = if (showFootCandles) "fc" else "lx",
-                            style = MaterialTheme.typography.labelMedium,
+                            text = if (showFootCandles) "FC" else "LUX",
+                            style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSecondaryContainer
                         )
                     }
                 }
             }
 
-            // Source Mode Chips: Camera Meter (Primary) vs Hardware Sensor / Estimator
+            // Source Mode Chips: Camera Meter (Primary), Hardware Sensor (if present), & Window Estimator
             Row(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState())
             ) {
                 FilterChip(
                     selected = meterMode == "CAMERA",
@@ -293,17 +302,31 @@ fun AmbientLightMeterCard(
                     label = { Text(stringResource(R.string.light_mode_camera)) },
                     modifier = Modifier.testTag("light_source_camera_chip")
                 )
+                if (lightSensor != null) {
+                    FilterChip(
+                        selected = meterMode == "SENSOR",
+                        onClick = {
+                            meterMode = "SENSOR"
+                            cameraActive = false
+                        },
+                        leadingIcon = {
+                            Icon(Icons.Filled.Sensors, contentDescription = null, modifier = Modifier.size(16.dp))
+                        },
+                        label = { Text(stringResource(R.string.light_mode_sensor)) },
+                        modifier = Modifier.testTag("light_source_sensor_chip")
+                    )
+                }
                 FilterChip(
-                    selected = meterMode == "SENSOR",
+                    selected = meterMode == "ESTIMATOR",
                     onClick = {
-                        meterMode = "SENSOR"
+                        meterMode = "ESTIMATOR"
                         cameraActive = false
                     },
                     leadingIcon = {
-                        Icon(Icons.Filled.Sensors, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Icon(Icons.Filled.WbSunny, contentDescription = null, modifier = Modifier.size(16.dp))
                     },
-                    label = { Text(if (lightSensor != null) stringResource(R.string.light_mode_sensor) else stringResource(R.string.light_mode_estimator)) },
-                    modifier = Modifier.testTag("light_source_sensor_chip")
+                    label = { Text(stringResource(R.string.light_mode_estimator)) },
+                    modifier = Modifier.testTag("light_source_estimator_chip")
                 )
             }
 
@@ -404,7 +427,7 @@ fun AmbientLightMeterCard(
                         }
                     }
                 }
-            } else if (lightSensor == null) {
+            } else if (meterMode == "ESTIMATOR" || lightSensor == null) {
                 Text(
                     text = stringResource(R.string.light_no_sensor),
                     style = MaterialTheme.typography.labelMedium
@@ -550,7 +573,7 @@ fun AmbientLightMeterCard(
                                 onSaveLightToPlant(target, activeLux, zoneTitle)
                             }
                         },
-                        enabled = selectedPlantForLight != null,
+                        enabled = selectedPlantForLight != null && activeLux > 0,
                         shape = RoundedCornerShape(14.dp),
                         modifier = Modifier
                             .fillMaxWidth()
@@ -578,7 +601,7 @@ fun AmbientLightMeterCard(
                                 onSaveRoomLightToMicroclimate(room, activeLux, zoneTitle)
                             }
                         },
-                        enabled = activeRoomForLight != null,
+                        enabled = activeRoomForLight != null && activeLux > 0,
                         shape = RoundedCornerShape(14.dp),
                         modifier = Modifier
                             .fillMaxWidth()
@@ -796,55 +819,85 @@ private fun AmbientLuxArcGauge(
         label = "lux_arc_sweep"
     )
     val trackColor = MaterialTheme.colorScheme.surfaceVariant
-    val activeColor: Color = when {
+    val targetActiveColor: Color = when {
         lux < 500 -> MaterialTheme.colorScheme.outline
         lux < 2000 -> MaterialTheme.colorScheme.primary
         lux < 10000 -> StatusWatch
         else -> MaterialTheme.colorScheme.secondary
     }
+    val activeColor by animateColorAsState(
+        targetValue = targetActiveColor,
+        animationSpec = tween(320),
+        label = "lux_arc_color"
+    )
 
-    Box(
-        contentAlignment = Alignment.Center,
-        modifier = Modifier.fillMaxWidth().height(152.dp)
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        modifier = Modifier.fillMaxWidth()
     ) {
-        Canvas(modifier = Modifier.size(216.dp, 146.dp)) {
-            val strokePx = 14.dp.toPx()
-            val arcSize = Size(size.width - strokePx, size.width - strokePx)
-            val topLeft = Offset(strokePx / 2f, strokePx / 2f)
-
-            drawArc(
-                color = trackColor,
-                startAngle = 180f,
-                sweepAngle = 180f,
-                useCenter = false,
-                topLeft = topLeft,
-                size = arcSize,
-                style = Stroke(width = strokePx, cap = StrokeCap.Round)
-            )
-            drawArc(
-                color = activeColor,
-                startAngle = 180f,
-                sweepAngle = 180f * animatedProgress,
-                useCenter = false,
-                topLeft = topLeft,
-                size = arcSize,
-                style = Stroke(width = strokePx, cap = StrokeCap.Round)
-            )
-        }
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            modifier = Modifier.padding(top = 40.dp)
+        Box(
+            contentAlignment = Alignment.BottomCenter,
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(128.dp)
         ) {
-            val fc = CameraLightMeterEngine.luxToFootCandles(lux)
+            Canvas(
+                modifier = Modifier
+                    .align(Alignment.TopCenter)
+                    .size(220.dp, 122.dp)
+            ) {
+                val strokePx = 14.dp.toPx()
+                val arcSize = Size(size.width - strokePx, size.width - strokePx)
+                val topLeft = Offset(strokePx / 2f, strokePx / 2f)
+
+                drawArc(
+                    color = trackColor,
+                    startAngle = 180f,
+                    sweepAngle = 180f,
+                    useCenter = false,
+                    topLeft = topLeft,
+                    size = arcSize,
+                    style = Stroke(width = strokePx, cap = StrokeCap.Round)
+                )
+                drawArc(
+                    color = activeColor,
+                    startAngle = 180f,
+                    sweepAngle = 180f * animatedProgress,
+                    useCenter = false,
+                    topLeft = topLeft,
+                    size = arcSize,
+                    style = Stroke(width = strokePx, cap = StrokeCap.Round)
+                )
+            }
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                modifier = Modifier.padding(bottom = 4.dp)
+            ) {
+                val fc = CameraLightMeterEngine.luxToFootCandles(lux)
+                Text(
+                    text = if (showFootCandles) "$fc fc" else "$lux lx",
+                    style = MaterialTheme.typography.headlineMedium,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                Text(
+                    text = zoneTitle,
+                    style = MaterialTheme.typography.labelMedium,
+                    color = activeColor,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+        }
+        Spacer(Modifier.height(6.dp))
+        Surface(
+            color = activeColor.copy(alpha = 0.12f),
+            shape = RoundedCornerShape(999.dp)
+        ) {
             Text(
-                text = if (showFootCandles) "$fc fc" else "$lux lx",
-                style = MaterialTheme.typography.headlineMedium,
-                color = MaterialTheme.colorScheme.onSurface
-            )
-            Text(
-                text = "$zoneTitle · $sourceBadge",
+                text = sourceBadge,
                 style = MaterialTheme.typography.labelSmall,
-                color = activeColor
+                color = activeColor,
+                modifier = Modifier.padding(horizontal = 10.dp, vertical = 3.dp)
             )
         }
     }

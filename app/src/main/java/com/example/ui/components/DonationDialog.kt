@@ -22,11 +22,11 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.LocalCafe
-import androidx.compose.material.icons.filled.OpenInNew
 import androidx.compose.material.icons.filled.QrCode2
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Verified
@@ -45,9 +45,12 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -90,7 +93,11 @@ fun DonationDialog(
     }
     val paypalUrl = remember(resolvedAmountUsd) { DonationConfig.buildPayPalUrl(resolvedAmountUsd) }
     val kofiUrl = remember { DonationConfig.buildKofiUrl() }
-    val qrBitmap = remember(paypalUrl) { QrCodeGenerator.generateQrBitmap(paypalUrl, sizePx = 420) }
+    val qrBitmap by produceState<android.graphics.Bitmap?>(initialValue = null, key1 = paypalUrl) {
+        value = withContext(Dispatchers.Default) {
+            QrCodeGenerator.generateQrBitmap(paypalUrl, sizePx = 420)
+        }
+    }
 
     Dialog(
         onDismissRequest = { onDismissAction(PromptUserAction.SNOOZED) },
@@ -212,7 +219,8 @@ fun DonationDialog(
                         }
 
                         // Live QR Code Box
-                        if (qrBitmap != null) {
+                        val currentQr = qrBitmap
+                        if (currentQr != null) {
                             Column(
                                 horizontalAlignment = Alignment.CenterHorizontally,
                                 modifier = Modifier.fillMaxWidth()
@@ -224,7 +232,7 @@ fun DonationDialog(
                                     modifier = Modifier.size(164.dp)
                                 ) {
                                     Image(
-                                        bitmap = qrBitmap.asImageBitmap(),
+                                        bitmap = currentQr.asImageBitmap(),
                                         contentDescription = "Live PayPal QR code for $paypalUrl",
                                         modifier = Modifier.padding(10.dp).testTag("paypal_qr_image")
                                     )
@@ -248,7 +256,7 @@ fun DonationDialog(
                                 .heightIn(min = 48.dp)
                                 .testTag("paypal_open_button")
                         ) {
-                            Icon(Icons.Filled.OpenInNew, contentDescription = null, modifier = Modifier.size(17.dp))
+                            Icon(Icons.AutoMirrored.Filled.OpenInNew, contentDescription = null, modifier = Modifier.size(17.dp))
                             Spacer(Modifier.width(6.dp))
                             Text(
                                 if (resolvedAmountUsd != null) {
@@ -322,7 +330,7 @@ fun DonationDialog(
                                 shape = RoundedCornerShape(12.dp),
                                 modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("kofi_open_button")
                             ) {
-                                Icon(Icons.Filled.OpenInNew, contentDescription = null, modifier = Modifier.size(16.dp))
+                                Icon(Icons.AutoMirrored.Filled.OpenInNew, contentDescription = null, modifier = Modifier.size(16.dp))
                                 Spacer(Modifier.width(5.dp))
                                 Text(stringResource(R.string.donate_open_kofi), maxLines = 1, overflow = TextOverflow.Ellipsis)
                             }

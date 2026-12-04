@@ -1,5 +1,10 @@
 package com.example.ui.screens
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -19,17 +24,18 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.StickyNote2
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.DeleteOutline
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Nfc
-import androidx.compose.material.icons.filled.StickyNote2
 import androidx.compose.material.icons.filled.WbSunny
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -49,6 +55,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import android.net.Uri
 import com.example.R
@@ -118,7 +125,13 @@ fun PlantDetailScreen(
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
             TopAppBar(
-                title = { Text(plant?.name ?: stringResource(R.string.detail_fallback_title)) },
+                title = {
+                    Text(
+                        text = plant?.name ?: stringResource(R.string.detail_fallback_title),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                },
                 windowInsets = WindowInsets(0, 0, 0, 0),
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = MaterialTheme.colorScheme.background
@@ -178,7 +191,7 @@ fun PlantDetailScreen(
             CareScheduleEngine.calculateForPlant(plant, roomMicroclimate)
         }
         val verifiedSpecies = remember(plant.species) { BotanicalCatalog.lookupByQuery(plant.species) }
-        val checkStatus = CareScheduleEngine.formatCheckStatus(plant.nextCheckAt)
+        val checkStatus = CareScheduleEngine.formatCompactCheckStatus(plant.nextCheckAt)
         val effectiveLux = plant.lastLuxReading ?: roomMicroclimate?.measuredLux
 
         LazyColumn(
@@ -257,7 +270,7 @@ fun PlantDetailScreen(
                                     modifier = Modifier.padding(10.dp)
                                 ) {
                                     Icon(
-                                        Icons.Filled.StickyNote2,
+                                        Icons.AutoMirrored.Filled.StickyNote2,
                                         contentDescription = "Care notes",
                                         tint = MaterialTheme.colorScheme.primary,
                                         modifier = Modifier.size(16.dp)
@@ -304,7 +317,7 @@ fun PlantDetailScreen(
                             onDryEarly = { onDryEarly(plant) }
                         )
 
-                        Button(
+                        FilledTonalButton(
                             onClick = { onDiagnosePlant(plant) },
                             shape = RoundedCornerShape(14.dp),
                             modifier = Modifier
@@ -341,7 +354,7 @@ fun PlantDetailScreen(
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
-                        breakdown.factors.forEach { factor ->
+                        breakdown.factors.forEachIndexed { idx, factor ->
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -360,7 +373,9 @@ fun PlantDetailScreen(
                                     modifier = Modifier.weight(0.55f)
                                 )
                             }
-                            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+                            if (idx < breakdown.factors.lastIndex) {
+                                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+                            }
                         }
                     }
                 }
@@ -457,9 +472,16 @@ fun PlantDetailScreen(
                         Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Text(diag.primaryIssue, style = MaterialTheme.typography.titleSmall)
+                                Text(
+                                    text = diag.primaryIssue,
+                                    style = MaterialTheme.typography.titleSmall,
+                                    maxLines = 2,
+                                    overflow = TextOverflow.Ellipsis,
+                                    modifier = Modifier.weight(1f).padding(end = 8.dp)
+                                )
                                 Text(dateStr, style = MaterialTheme.typography.labelSmall)
                             }
                             Text(
@@ -528,6 +550,7 @@ fun PlantDetailScreen(
     if (showEditSheet && plant != null) {
         PlantFormBottomSheet(
             existingPlant = plant,
+            roomMicroclimates = listOfNotNull(roomMicroclimate),
             onDismiss = { showEditSheet = false },
             onSaveEdit = { existing, name, species, room, potMat, diameter, drainage, soil, baseDays, photoUri, notes ->
                 onEditPlant(existing, name, species, room, potMat, diameter, drainage, soil, baseDays, photoUri, notes)
@@ -578,11 +601,19 @@ private fun MetricPill(
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             Spacer(Modifier.height(2.dp))
-            Text(
-                text = value,
-                style = MaterialTheme.typography.titleSmall,
-                color = MaterialTheme.colorScheme.onSurface
-            )
+            AnimatedContent(
+                targetState = value,
+                transitionSpec = { fadeIn(tween(200)) togetherWith fadeOut(tween(140)) },
+                label = "metric_pill_val"
+            ) { targetValue ->
+                Text(
+                    text = targetValue,
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
         }
     }
 }

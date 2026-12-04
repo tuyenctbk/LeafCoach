@@ -164,7 +164,7 @@ object BotanicalCatalog {
             id = "zz_plant",
             commonName = "ZZ Plant",
             scientificName = "Zamioculcas zamiifolia",
-            aliases = listOf("zanzibar gem", "raven zz", "zamioculcas"),
+            aliases = listOf("zz", "zanzibar gem", "raven zz", "zamioculcas"),
             category = "Aroid",
             baseWaterDays = 18,
             idealMinLux = 500,
@@ -450,14 +450,46 @@ object BotanicalCatalog {
     fun lookupByQuery(query: String): BotanicalSpecies? {
         val normalized = query.trim().lowercase()
         if (normalized.isBlank()) return null
+
+        // 1. Exact match on common name or scientific name (prevents "Baby Rubber Plant" matching "Rubber Plant")
+        speciesList.firstOrNull { species ->
+            species.commonName.equals(normalized, ignoreCase = true) ||
+                species.scientificName.equals(normalized, ignoreCase = true)
+        }?.let { return it }
+
+        // 2. Exact match on any alias (ensures "lily" resolves to fatal true Lilium spp., not Peace Lily)
+        speciesList.firstOrNull { species ->
+            species.aliases.any { alias -> alias.equals(normalized, ignoreCase = true) }
+        }?.let { return it }
+
+        // Guard against 1-2 character typing noise falsely triggering pet-safety banners
+        if (normalized.length < 3) return null
+
+        // 3. Longest contained species name or alias inside query (e.g., "my peace lily pot" -> Peace Lily)
+        val containedMatches = speciesList.mapNotNull { species ->
+            val bestLen = listOfNotNull(
+                species.commonName.lowercase().takeIf { normalized.contains(it) }?.length,
+                species.scientificName.lowercase().takeIf { normalized.contains(it) }?.length,
+                species.aliases.filter { normalized.contains(it) }.maxOfOrNull { it.length }
+            ).maxOrNull()
+            bestLen?.let { species to it }
+        }
+        if (containedMatches.isNotEmpty()) {
+            return containedMatches.maxByOrNull { it.second }?.first
+        }
+
+        // 4. Prefix match on common name / scientific name / alias
+        speciesList.firstOrNull { species ->
+            species.commonName.lowercase().startsWith(normalized) ||
+                species.scientificName.lowercase().startsWith(normalized) ||
+                species.aliases.any { it.startsWith(normalized) }
+        }?.let { return it }
+
+        // 5. Fallback substring match when query has >= 3 characters
         return speciesList.firstOrNull { species ->
             species.commonName.lowercase().contains(normalized) ||
-                normalized.contains(species.commonName.lowercase()) ||
                 species.scientificName.lowercase().contains(normalized) ||
-                normalized.contains(species.scientificName.lowercase()) ||
-                species.aliases.any { alias ->
-                    normalized.contains(alias) || alias.contains(normalized)
-                }
+                species.aliases.any { it.contains(normalized) }
         }
     }
 
