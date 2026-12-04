@@ -34,24 +34,15 @@ android {
     create("release") {
       val storeFilePath = localProperties.getProperty("RELEASE_STORE_FILE")
         ?: System.getenv("KEYSTORE_PATH")
-        ?: "common_release_key.jks"
-      storeFile = rootProject.file(storeFilePath)
+      if (!storeFilePath.isNullOrBlank()) {
+        storeFile = rootProject.file(storeFilePath)
+      }
       storePassword = localProperties.getProperty("RELEASE_STORE_PASSWORD")
         ?: System.getenv("STORE_PASSWORD")
       keyAlias = localProperties.getProperty("RELEASE_KEY_ALIAS")
         ?: System.getenv("KEY_ALIAS")
-        ?: "dpad_hero_alias"
       keyPassword = localProperties.getProperty("RELEASE_KEY_PASSWORD")
         ?: System.getenv("KEY_PASSWORD")
-    }
-    val customDebugKeystore = rootProject.file("debug.keystore")
-    if (customDebugKeystore.exists()) {
-      create("debugConfig") {
-        storeFile = customDebugKeystore
-        storePassword = "android"
-        keyAlias = "androiddebugkey"
-        keyPassword = "android"
-      }
     }
   }
 
@@ -61,9 +52,6 @@ android {
       isMinifyEnabled = false
       proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
       signingConfig = signingConfigs.getByName("release")
-    }
-    debug {
-      signingConfigs.findByName("debugConfig")?.let { signingConfig = it }
     }
   }
   compileOptions {

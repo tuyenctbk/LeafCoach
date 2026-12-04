@@ -169,21 +169,32 @@ fun AmbientLightMeterCard(
     val hasLiveCameraReading = meterMode == "CAMERA" && cameraActive && hasCameraPermission && cameraTelemetry.lux > 0
     val hasHardwareSensorReading = meterMode == "SENSOR" && lightSensor != null && sensorLux >= 0f
     val hasAmbientFallbackSensor = meterMode == "CAMERA" && !cameraActive && lightSensor != null && sensorLux > 0f
+    val hasMeasurement = hasLiveCameraReading ||
+        hasHardwareSensorReading ||
+        hasAmbientFallbackSensor ||
+        meterMode == "ESTIMATOR"
     val activeLux = when {
         hasLiveCameraReading -> cameraTelemetry.lux
         hasHardwareSensorReading -> sensorLux.roundToInt()
         hasAmbientFallbackSensor -> sensorLux.roundToInt()
-        else -> estimatedLux
+        meterMode == "ESTIMATOR" -> estimatedLux
+        else -> 0
     }
     val sourceBadge = when {
         hasLiveCameraReading && isReadingLocked -> "CAMERA · LOCKED"
         hasLiveCameraReading && cameraTelemetry.usedExposureMetadata -> "CAMERA OPTICS"
         hasLiveCameraReading -> "CAMERA LUMA"
         hasHardwareSensorReading || hasAmbientFallbackSensor -> "LIGHT SENSOR"
-        else -> "WINDOW EST"
+        meterMode == "ESTIMATOR" -> "WINDOW EST"
+        meterMode == "SENSOR" -> "SENSOR IDLE"
+        else -> "TAP START CAMERA"
     }
-    val (zoneTitle, zoneAdvice) = remember(activeLux) {
-        CameraLightMeterEngine.classifyLuxZone(activeLux)
+    val (zoneTitle, zoneAdvice) = remember(activeLux, hasMeasurement) {
+        if (!hasMeasurement) {
+            "Ready to Measure" to "Start the camera meter, switch to Lux Sensor, or choose Estimator."
+        } else {
+            CameraLightMeterEngine.classifyLuxZone(activeLux)
+        }
     }
 
     // Plant Type selector for real-time suitability check
@@ -449,6 +460,7 @@ fun AmbientLightMeterCard(
             // Animated Lux Arc Gauge
             AmbientLuxArcGauge(
                 lux = activeLux,
+                hasMeasurement = hasMeasurement,
                 zoneTitle = zoneTitle,
                 sourceBadge = sourceBadge,
                 showFootCandles = showFootCandles
@@ -521,11 +533,43 @@ fun AmbientLightMeterCard(
                         }
                     }
 
-                    PlantSuitabilityVerdictBanner(
-                        suitability = suitability,
-                        showFootCandles = showFootCandles,
-                        onSelectAlternative = { alt -> selectedSpeciesId = alt.id }
-                    )
+                    if (hasMeasurement) {
+                        PlantSuitabilityVerdictBanner(
+                            suitability = suitability,
+                            showFootCandles = showFootCandles,
+                            onSelectAlternative = { alt -> selectedSpeciesId = alt.id }
+                        )
+                    } else {
+                        val rangeStr = if (showFootCandles) {
+                            val minFc = CameraLightMeterEngine.luxToFootCandles(selectedSpecies.idealMinLux)
+                            val maxFc = CameraLightMeterEngine.luxToFootCandles(selectedSpecies.idealMaxLux)
+                            "$minFc–$maxFc fc"
+                        } else {
+                            "${selectedSpecies.idealMinLux}–${selectedSpecies.idealMaxLux} lx"
+                        }
+                        Surface(
+                            color = MaterialTheme.colorScheme.surface,
+                            shape = RoundedCornerShape(16.dp),
+                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                            modifier = Modifier.fillMaxWidth().testTag("suitability_awaiting_card")
+                        ) {
+                            Column(
+                                modifier = Modifier.padding(14.dp),
+                                verticalArrangement = Arrangement.spacedBy(4.dp)
+                            ) {
+                                Text(
+                                    text = stringResource(R.string.light_ideal_for, selectedSpecies.commonName, rangeStr),
+                                    style = MaterialTheme.typography.titleSmall,
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+                                Text(
+                                    text = stringResource(R.string.light_cta_body),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                        }
+                    }
                 }
             }
 
@@ -806,12 +850,13 @@ private fun LightTargetSpectrumBar(
 @Composable
 private fun AmbientLuxArcGauge(
     lux: Int,
+    hasMeasurement: Boolean,
     zoneTitle: String,
     sourceBadge: String,
     showFootCandles: Boolean
 ) {
-    val targetNormalized = remember(lux) {
-        CameraLightMeterEngine.normalizeLuxForGauge(lux)
+    val targetNormalized = remember(lux, hasMeasurement) {
+        if (!hasMeasurement) 0f else CameraLightMeterEngine.normalizeLuxForGauge(lux)
     }
     val animatedProgress by animateFloatAsState(
         targetValue = targetNormalized,
@@ -820,6 +865,7 @@ private fun AmbientLuxArcGauge(
     )
     val trackColor = MaterialTheme.colorScheme.surfaceVariant
     val targetActiveColor: Color = when {
+        !hasMeasurement -> MaterialTheme.colorScheme.outline
         lux < 500 -> MaterialTheme.colorScheme.outline
         lux < 2000 -> MaterialTheme.colorScheme.primary
         lux < 10000 -> StatusWatch
@@ -875,7 +921,11 @@ private fun AmbientLuxArcGauge(
             ) {
                 val fc = CameraLightMeterEngine.luxToFootCandles(lux)
                 Text(
-                    text = if (showFootCandles) "$fc fc" else "$lux lx",
+                    text = when {
+                        !hasMeasurement -> if (showFootCandles) "— fc" else "— lx"
+                        showFootCandles -> "$fc fc"
+                        else -> "$lux lx"
+                    },
                     style = MaterialTheme.typography.headlineMedium,
                     color = MaterialTheme.colorScheme.onSurface
                 )

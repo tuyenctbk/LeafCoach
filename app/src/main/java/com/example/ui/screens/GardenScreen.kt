@@ -441,7 +441,7 @@ fun PlantFormBottomSheet(
         mutableStateOf(existingPlant?.species ?: prefillSpecies?.commonName ?: "")
     }
     var roomLocation by remember(existingPlant) {
-        mutableStateOf(existingPlant?.roomLocation ?: "Living Room Window")
+        mutableStateOf(existingPlant?.roomLocation ?: "")
     }
     var potMaterial by remember(existingPlant) {
         mutableStateOf(
@@ -481,7 +481,7 @@ fun PlantFormBottomSheet(
     }
 
     val matchedMicroclimate = remember(roomLocation, roomMicroclimates) {
-        val cleanRoom = roomLocation.trim().ifBlank { "Living Room" }
+        val cleanRoom = roomLocation.trim().ifBlank { context.getString(R.string.default_room_living) }
         roomMicroclimates.firstOrNull { it.roomName.trim().equals(cleanRoom, ignoreCase = true) }
     }
 
@@ -959,12 +959,13 @@ fun PlantFormBottomSheet(
                     scope.launch {
                         val savedUri = savedSnapPhotoUri
                             ?: pickedPhotoUri?.let { ImageUtils.copyToAppStorage(context, it) }
+                        val defaultRoom = context.getString(R.string.default_room_living)
                         if (existingPlant != null) {
                             onSaveEdit(
                                 existingPlant,
                                 name.trim(),
                                 speciesText.trim().ifBlank { name.trim() },
-                                roomLocation.trim().ifBlank { "Living Room" },
+                                roomLocation.trim().ifBlank { defaultRoom },
                                 potMaterial,
                                 potDiameter,
                                 hasDrainage,
@@ -977,7 +978,7 @@ fun PlantFormBottomSheet(
                             onSaveNew(
                                 name.trim(),
                                 speciesText.trim().ifBlank { name.trim() },
-                                roomLocation.trim().ifBlank { "Living Room" },
+                                roomLocation.trim().ifBlank { defaultRoom },
                                 potMaterial,
                                 potDiameter,
                                 hasDrainage,
