@@ -1,0 +1,6 @@
+{
+  "name": "LeafCoach",
+  "description": "Offline-first Plant Doctor & Care Coach featuring context-first AI leaf triage, dynamic check-back watering schedules, ambient light meter, and verified pet toxicity checks.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

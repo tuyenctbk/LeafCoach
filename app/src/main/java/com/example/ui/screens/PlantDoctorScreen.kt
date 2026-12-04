@@ -1,0 +1,1500 @@
+package com.example.ui.screens
+
+import android.Manifest
+import android.content.pm.PackageManager
+import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.Send
+import androidx.compose.material.icons.automirrored.filled.VolumeUp
+import androidx.compose.material.icons.filled.AutoAwesome
+import androidx.compose.material.icons.filled.CameraAlt
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.DeleteOutline
+import androidx.compose.material.icons.filled.Eco
+import androidx.compose.material.icons.filled.ErrorOutline
+import androidx.compose.material.icons.filled.Mic
+import androidx.compose.material.icons.filled.OfflineBolt
+import androidx.compose.material.icons.filled.PhotoLibrary
+import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Shield
+import androidx.compose.material.icons.filled.Stop
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Slider
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import coil.compose.AsyncImage
+import com.example.R
+import com.example.analytics.PromptDecisionEngine
+import com.example.analytics.PromptUserState
+import com.example.data.local.DiagnosisEntity
+import com.example.data.local.PendingTriageDraftEntity
+import com.example.data.local.PlantEntity
+import com.example.data.local.PotMaterial
+import com.example.data.local.SoilMix
+import com.example.data.local.SoilMoistureState
+import com.example.ui.components.AiTierBadgeChip
+import com.example.ui.components.BotanicalSectionHeader
+import com.example.ui.components.PetSafetyCard
+import com.example.ui.components.PostOperationSupportCard
+import com.example.ui.components.QueuedDraftsCard
+import com.example.ui.components.SmartQuotaRecoveryCard
+import com.example.ui.components.SoftQuotaNudgeBanner
+import com.example.ui.components.VoiceEqualizerBars
+import com.example.ui.components.categoryDisplayColor
+import com.example.ui.theme.StatusThriving
+import com.example.util.ImageUtils
+import com.example.util.VoiceAssistantHelper
+import com.example.viewmodel.CoachChatMessage
+import com.example.viewmodel.PlantDoctorViewModel
+import com.example.viewmodel.TriageAiUiState
+import kotlinx.coroutines.delay
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+import kotlin.math.cos
+import kotlin.math.roundToInt
+import kotlin.math.sin
+
+private val SYMPTOM_CHIPS = listOf(
+    "Yellowing lower leaves",
+    "Crispy brown tips",
+    "Dark wet spots",
+    "Tiny webbing / bugs",
+    "Drooping stems",
+    "Cold draft / moved spot",
+    "White powder on soil"
+)
+
+private val COACH_QUICK_PROMPTS = listOf(
+    "Should I prune the damaged leaf?",
+    "How do I check for root rot?",
+    "Is tap water okay for this plant?"
+)
+
+private val ANALYZING_PHASES = listOf(
+    "Inspecting leaf chlorosis, veins & margins…",
+    "Weighing soil moisture, pot & drainage clues…",
+    "Cross-checking offline ASPCA pet toxicity data…",
+    "Drafting your 7-day botanical recovery plan…"
+)
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun PlantDoctorScreen(
+    plants: List<PlantEntity>,
+    pastDiagnoses: List<DiagnosisEntity>,
+    pendingDrafts: List<PendingTriageDraftEntity>,
+    doctorViewModel: PlantDoctorViewModel,
+    promptUserState: PromptUserState,
+    onOpenDonation: () -> Unit = {},
+    onDismissDonationBanner: () -> Unit = {},
+    onDeleteDiagnosis: (Long) -> Unit,
+    onDeleteDraft: (Long) -> Unit,
+    onClaimGraceCredits: () -> Unit,
+    onEnableEcoLite: () -> Unit,
+    onOpenQuotaSettings: () -> Unit,
+    onShowMessage: (String) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val context = LocalContext.current
+    val form by doctorViewModel.formState.collectAsStateWithLifecycle()
+    val triageState by doctorViewModel.triageState.collectAsStateWithLifecycle()
+    val quota by doctorViewModel.quotaSnapshot.collectAsStateWithLifecycle()
+    val chatMessages by doctorViewModel.chatMessages.collectAsStateWithLifecycle()
+    val chatError by doctorViewModel.chatError.collectAsStateWithLifecycle()
+    val isChatStreaming by doctorViewModel.isChatStreaming.collectAsStateWithLifecycle()
+
+    val voiceHelper = remember(context) { VoiceAssistantHelper(context) }
+    DisposableEffect(voiceHelper) {
+        onDispose { voiceHelper.release() }
+    }
+    val isListeningCoach by voiceHelper.isListening.collectAsStateWithLifecycle()
+    val isSpeakingCoach by voiceHelper.isSpeaking.collectAsStateWithLifecycle()
+
+    val listState = rememberLazyListState()
+    var pendingCameraTarget by remember { mutableStateOf("leaf") }
+    var pendingCameraUri by remember { mutableStateOf<Uri?>(null) }
+    var cameraPermissionDeniedMsg by remember { mutableStateOf(false) }
+    var coachQuestionInput by remember { mutableStateOf("") }
+
+    val coachAudioPermLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        if (granted) {
+            voiceHelper.startListening { spoken ->
+                coachQuestionInput = spoken
+                doctorViewModel.sendCoachQuestion(spoken)
+            }
+        } else {
+            onShowMessage("Microphone permission denied for voice questions.")
+        }
+    }
+
+    // Smooth auto-scroll to result/analyzing/quota card after LazyColumn composes the new status item
+    LaunchedEffect(triageState, quota.isVisionSoftNudge, pendingDrafts.size, plants.size) {
+        if (triageState !is TriageAiUiState.Idle) {
+            delay(80)
+            var targetIndex = 4 // 0:Hero, 1:Stepper, 2:Photos, 3:Context -> 4:StatusCard
+            if (quota.isVisionSoftNudge) targetIndex++
+            if (pendingDrafts.isNotEmpty()) targetIndex++
+            if (plants.isNotEmpty()) targetIndex++
+            runCatching { listState.animateScrollToItem(targetIndex) }
+        }
+    }
+
+    val takePictureLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.TakePicture()
+    ) { success ->
+        val uri = pendingCameraUri
+        if (success && uri != null) {
+            if (pendingCameraTarget == "leaf") doctorViewModel.setLeafPhoto(uri)
+            else doctorViewModel.setPotPhoto(uri)
+        }
+    }
+
+    val cameraPermissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        if (granted) {
+            cameraPermissionDeniedMsg = false
+            val uri = ImageUtils.createCameraPhotoUri(context)
+            pendingCameraUri = uri
+            takePictureLauncher.launch(uri)
+        } else {
+            cameraPermissionDeniedMsg = true
+        }
+    }
+
+    val leafPhotoPicker = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.PickVisualMedia()
+    ) { uri ->
+        if (uri != null) doctorViewModel.setLeafPhoto(uri)
+    }
+
+    val potPhotoPicker = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.PickVisualMedia()
+    ) { uri ->
+        if (uri != null) doctorViewModel.setPotPhoto(uri)
+    }
+
+    fun launchCameraFor(target: String) {
+        pendingCameraTarget = target
+        val hasPerm = ContextCompat.checkSelfPermission(
+            context,
+            Manifest.permission.CAMERA
+        ) == PackageManager.PERMISSION_GRANTED
+        if (hasPerm) {
+            cameraPermissionDeniedMsg = false
+            val uri = ImageUtils.createCameraPhotoUri(context)
+            pendingCameraUri = uri
+            takePictureLauncher.launch(uri)
+        } else {
+            cameraPermissionLauncher.launch(Manifest.permission.CAMERA)
+        }
+    }
+
+    LazyColumn(
+        state = listState,
+        modifier = modifier.fillMaxSize(),
+        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
+    ) {
+        // Editorial Triage Hero Banner
+        item {
+            Card(
+                shape = RoundedCornerShape(24.dp),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Box(modifier = Modifier.fillMaxWidth().height(152.dp)) {
+                    Image(
+                        painter = painterResource(id = R.drawable.img_triage_banner_1796210896512),
+                        contentDescription = "Botanical loupe inspecting a leaf",
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier.fillMaxSize()
+                    )
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .background(
+                                Brush.horizontalGradient(
+                                    colors = listOf(
+                                        MaterialTheme.colorScheme.surface.copy(alpha = 0.95f),
+                                        MaterialTheme.colorScheme.surface.copy(alpha = 0.68f),
+                                        Color.Transparent
+                                    )
+                                )
+                            )
+                    )
+                    Column(
+                        modifier = Modifier
+                            .align(Alignment.CenterStart)
+                            .padding(18.dp)
+                            .fillMaxWidth(0.74f)
+                    ) {
+                        Surface(
+                            color = MaterialTheme.colorScheme.primaryContainer,
+                            shape = RoundedCornerShape(999.dp)
+                        ) {
+                            Text(
+                                text = "CONTEXT-FIRST AI TRIAGE",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                            )
+                        }
+                        Spacer(Modifier.height(8.dp))
+                        Text(
+                            text = "Leaf Triage Clinic",
+                            style = MaterialTheme.typography.headlineMedium,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        Spacer(Modifier.height(4.dp))
+                        Text(
+                            text = "Combine leaf photos with soil & drainage clues so AI never confuses root rot with thirst.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
+            }
+        }
+
+        // 3-Step Visual Triage Progress Stepper
+        item {
+            val hasExtraContext = form.leafPhotoUri != null && (
+                form.selectedSymptoms.isNotEmpty() ||
+                    form.customNote.isNotBlank() ||
+                    form.potPhotoUri != null ||
+                    form.linkedPlant != null
+                )
+            TriageProgressStepper(
+                photoReady = form.leafPhotoUri != null,
+                contextReady = hasExtraContext,
+                diagnosisDone = triageState is TriageAiUiState.Success
+            )
+        }
+
+        // Stage 1 Soft Quota Nudge Banner (visible at >= 80% daily quota usage)
+        if (quota.isVisionSoftNudge) {
+            item {
+                SoftQuotaNudgeBanner(
+                    quota = quota,
+                    resetCountdown = doctorViewModel.formattedResetCountdown(),
+                    onEnableEcoLite = onEnableEcoLite
+                )
+            }
+        }
+
+        // Queued Offline Drafts (saved when user hit daily quota or was offline)
+        if (pendingDrafts.isNotEmpty()) {
+            item {
+                QueuedDraftsCard(
+                    drafts = pendingDrafts,
+                    onLoadDraft = { draft ->
+                        doctorViewModel.loadDraftIntoForm(draft, plants)
+                        onShowMessage("Loaded queued scan for ${draft.plantName}")
+                    },
+                    onDeleteDraft = onDeleteDraft
+                )
+            }
+        }
+
+        // Optional: Link to existing plant in greenhouse
+        if (plants.isNotEmpty()) {
+            item {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        text = "Diagnosing a plant in your greenhouse?",
+                        style = MaterialTheme.typography.titleSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Row(
+                        modifier = Modifier.horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        FilterChip(
+                            selected = form.linkedPlant == null,
+                            onClick = { doctorViewModel.selectLinkedPlant(null) },
+                            label = { Text("Quick Standalone Scan") },
+                            modifier = Modifier.testTag("triage_standalone_chip")
+                        )
+                        plants.forEach { plant ->
+                            FilterChip(
+                                selected = form.linkedPlant?.id == plant.id,
+                                onClick = { doctorViewModel.selectLinkedPlant(plant) },
+                                label = { Text(plant.name) },
+                                leadingIcon = {
+                                    Icon(
+                                        Icons.Filled.Eco,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(16.dp)
+                                    )
+                                },
+                                modifier = Modifier.testTag("triage_link_plant_${plant.id}")
+                            )
+                        }
+                    }
+                    AnimatedVisibility(visible = form.linkedPlant != null) {
+                        Surface(
+                            color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.65f),
+                            shape = RoundedCornerShape(12.dp),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text(
+                                text = "Pre-filled pot, soil & watering history from ${form.linkedPlant?.name}.",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
+                            )
+                        }
+                    }
+                }
+            }
+        }
+
+        // STEP 1: Leaf & Pot Photos
+        item {
+            Card(
+                shape = RoundedCornerShape(22.dp),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Column(
+                    modifier = Modifier.padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    Text(
+                        text = "1. Leaf & Soil Photos",
+                        style = MaterialTheme.typography.titleLarge,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                    AnimatedVisibility(visible = cameraPermissionDeniedMsg) {
+                        Surface(
+                            color = MaterialTheme.colorScheme.secondaryContainer,
+                            shape = RoundedCornerShape(12.dp),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text(
+                                text = "Camera permission was denied. You can still pick a photo using the zero-permission Photo Picker below.",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSecondaryContainer,
+                                modifier = Modifier.padding(10.dp)
+                            )
+                        }
+                    }
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        PhotoCaptureSlot(
+                            title = "Damaged Leaf *",
+                            subtitle = "Close-up in bright light",
+                            photoUri = form.leafPhotoUri,
+                            onCamera = { launchCameraFor("leaf") },
+                            onGallery = {
+                                leafPhotoPicker.launch(
+                                    PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+                                )
+                            },
+                            onClear = { doctorViewModel.setLeafPhoto(null) },
+                            testTagPrefix = "leaf_photo",
+                            modifier = Modifier.weight(1f)
+                        )
+                        PhotoCaptureSlot(
+                            title = "Pot & Soil (Optional)",
+                            subtitle = "Improves accuracy",
+                            photoUri = form.potPhotoUri,
+                            onCamera = { launchCameraFor("pot") },
+                            onGallery = {
+                                potPhotoPicker.launch(
+                                    PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+                                )
+                            },
+                            onClear = { doctorViewModel.setPotPhoto(null) },
+                            testTagPrefix = "pot_photo",
+                            modifier = Modifier.weight(1f)
+                        )
+                    }
+                }
+            }
+        }
+
+        // STEP 2: 15-Second Context Triage
+        item {
+            Card(
+                shape = RoundedCornerShape(22.dp),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Column(
+                    modifier = Modifier.padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    Text(
+                        text = "2. 15-Second Context Triage",
+                        style = MaterialTheme.typography.titleLarge,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+
+                    Text("How does the soil feel 2 inches down?", style = MaterialTheme.typography.titleSmall)
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        SoilMoistureState.entries.forEach { state ->
+                            FilterChip(
+                                selected = form.soilState == state,
+                                onClick = { doctorViewModel.setSoilState(state) },
+                                label = { Text(state.label, style = MaterialTheme.typography.labelMedium) },
+                                modifier = Modifier.weight(1f).testTag("soil_chip_${state.name.lowercase()}")
+                            )
+                        }
+                    }
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text("Pot has drainage holes?", style = MaterialTheme.typography.titleSmall)
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            FilterChip(
+                                selected = form.hasDrainage,
+                                onClick = { doctorViewModel.setHasDrainage(true) },
+                                label = { Text("Yes") },
+                                modifier = Modifier.testTag("drainage_yes_chip")
+                            )
+                            FilterChip(
+                                selected = !form.hasDrainage,
+                                onClick = { doctorViewModel.setHasDrainage(false) },
+                                label = { Text("No") },
+                                modifier = Modifier.testTag("drainage_no_chip")
+                            )
+                        }
+                    }
+
+                    Column {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Text("Last watered", style = MaterialTheme.typography.titleSmall)
+                            Text(
+                                text = if (form.daysSinceLastWater == 0) "Today" else "${form.daysSinceLastWater} days ago",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.primary
+                            )
+                        }
+                        Slider(
+                            value = form.daysSinceLastWater.toFloat(),
+                            onValueChange = { doctorViewModel.setDaysSinceWater(it.roundToInt()) },
+                            valueRange = 0f..30f,
+                            modifier = Modifier.testTag("days_since_water_slider")
+                        )
+                    }
+
+                    Text("Pot material", style = MaterialTheme.typography.titleSmall)
+                    Row(
+                        modifier = Modifier.horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        PotMaterial.entries.forEach { mat ->
+                            FilterChip(
+                                selected = form.potMaterial == mat,
+                                onClick = { doctorViewModel.setPotMaterial(mat) },
+                                label = { Text(mat.label) }
+                            )
+                        }
+                    }
+
+                    Text("Soil mix", style = MaterialTheme.typography.titleSmall)
+                    Row(
+                        modifier = Modifier.horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        SoilMix.entries.forEach { mix ->
+                            FilterChip(
+                                selected = form.soilMix == mix,
+                                onClick = { doctorViewModel.setSoilMix(mix) },
+                                label = { Text(mix.label) }
+                            )
+                        }
+                    }
+
+                    Text("Any extra clues? (Optional)", style = MaterialTheme.typography.titleSmall)
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        SYMPTOM_CHIPS.forEach { symptom ->
+                            FilterChip(
+                                selected = symptom in form.selectedSymptoms,
+                                onClick = { doctorViewModel.toggleSymptom(symptom) },
+                                label = { Text(symptom, style = MaterialTheme.typography.labelMedium) }
+                            )
+                        }
+                    }
+
+                    OutlinedTextField(
+                        value = form.customNote,
+                        onValueChange = { doctorViewModel.setCustomNote(it) },
+                        label = { Text("Anything else noticed? (Optional)") },
+                        placeholder = { Text("e.g., sits near AC vent, repotted last week") },
+                        singleLine = false,
+                        maxLines = 2,
+                        shape = RoundedCornerShape(14.dp),
+                        modifier = Modifier.fillMaxWidth().testTag("triage_note_input")
+                    )
+
+                    Button(
+                        onClick = { doctorViewModel.runDiagnosis(context) },
+                        enabled = form.leafPhotoUri != null && triageState !is TriageAiUiState.Analyzing,
+                        shape = RoundedCornerShape(16.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = 52.dp)
+                            .testTag("run_triage_button")
+                    ) {
+                        if (triageState is TriageAiUiState.Analyzing) {
+                            CircularProgressIndicator(
+                                strokeWidth = 2.dp,
+                                color = MaterialTheme.colorScheme.onPrimary,
+                                modifier = Modifier.size(20.dp)
+                            )
+                            Spacer(Modifier.width(10.dp))
+                            Text("Analyzing leaf & soil context…")
+                        } else {
+                            Icon(Icons.Filled.AutoAwesome, contentDescription = null)
+                            Spacer(Modifier.width(8.dp))
+                            val modeTag = when {
+                                quota.isUsingByok -> "Run AI Triage (BYOK)"
+                                quota.shouldPreferEcoLite -> "Run Eco Lite AI Triage (${quota.visionRemaining} left)"
+                                else -> "Run AI Triage (${quota.visionRemaining}/${quota.totalVisionAllowance} today)"
+                            }
+                            Text(modeTag, style = MaterialTheme.typography.labelLarge)
+                        }
+                    }
+
+                    OutlinedButton(
+                        onClick = { doctorViewModel.runOfflineRuleTriage(context) },
+                        enabled = triageState !is TriageAiUiState.Analyzing,
+                        shape = RoundedCornerShape(14.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = 48.dp)
+                            .testTag("instant_offline_triage_button")
+                    ) {
+                        Icon(Icons.Filled.OfflineBolt, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(8.dp))
+                        Text("Instant Offline Context Triage (0 credits)")
+                    }
+
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(
+                            imageVector = Icons.Filled.Shield,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(15.dp)
+                        )
+                        Spacer(Modifier.width(6.dp))
+                        Text(
+                            text = "Ornamental houseplants only. Never for mushrooms/foraging. Pet safety verified against offline ASPCA data.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
+            }
+        }
+
+        // STEP 3: Animated Botanical Scanning Card, Diagnosis Result, or Error
+        when (val state = triageState) {
+            is TriageAiUiState.Analyzing -> {
+                item(key = "triage_status_card") {
+                    BotanicalScanningCard()
+                }
+            }
+
+            is TriageAiUiState.QuotaLimitReached -> {
+                item(key = "triage_status_card") {
+                    SmartQuotaRecoveryCard(
+                        quota = quota,
+                        resetCountdown = doctorViewModel.formattedResetCountdown(),
+                        message = state.message,
+                        isRateLimit = state.isRateLimit,
+                        hasLeafPhoto = form.leafPhotoUri != null,
+                        onClaimGrace = {
+                            onClaimGraceCredits()
+                            doctorViewModel.runDiagnosis(context, forceEcoLite = true)
+                        },
+                        onRetryEcoLite = {
+                            doctorViewModel.runDiagnosis(context, forceEcoLite = true)
+                        },
+                        onRunOfflineTriage = {
+                            doctorViewModel.runOfflineRuleTriage(context)
+                        },
+                        onQueueDraft = {
+                            doctorViewModel.queueCurrentDraft(context, onShowMessage)
+                        },
+                        onOpenQuotaSettings = onOpenQuotaSettings
+                    )
+                }
+            }
+
+            is TriageAiUiState.Error -> {
+                item(key = "triage_status_card") {
+                    Card(
+                        shape = RoundedCornerShape(20.dp),
+                        colors = CardDefaults.cardColors(
+                            containerColor = MaterialTheme.colorScheme.errorContainer
+                        ),
+                        modifier = Modifier.fillMaxWidth().testTag("triage_error_card")
+                    ) {
+                        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Icon(
+                                    Icons.Filled.ErrorOutline,
+                                    contentDescription = "Error",
+                                    tint = MaterialTheme.colorScheme.error
+                                )
+                                Spacer(Modifier.width(8.dp))
+                                Text(
+                                    text = "Diagnosis could not complete",
+                                    style = MaterialTheme.typography.titleMedium,
+                                    color = MaterialTheme.colorScheme.onErrorContainer
+                                )
+                            }
+                            Text(
+                                text = state.message,
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onErrorContainer
+                            )
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                OutlinedButton(
+                                    onClick = { doctorViewModel.runDiagnosis(context, forceEcoLite = true) },
+                                    modifier = Modifier.heightIn(min = 48.dp).testTag("triage_retry_button")
+                                ) {
+                                    Icon(Icons.Filled.Refresh, contentDescription = null)
+                                    Spacer(Modifier.width(6.dp))
+                                    Text("Retry Eco Lite")
+                                }
+                                OutlinedButton(
+                                    onClick = { doctorViewModel.runOfflineRuleTriage(context) },
+                                    modifier = Modifier.heightIn(min = 48.dp)
+                                ) {
+                                    Text("Offline Triage")
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            is TriageAiUiState.Success -> {
+                item(key = "triage_status_card") {
+                    val res = state.result
+                    val catColor = categoryDisplayColor(res.category)
+                    Card(
+                        shape = RoundedCornerShape(24.dp),
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                        border = BorderStroke(1.5.dp, catColor.copy(alpha = 0.45f)),
+                        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+                        modifier = Modifier.fillMaxWidth().testTag("triage_result_card")
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(18.dp),
+                            verticalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Surface(
+                                    color = catColor.copy(alpha = 0.14f),
+                                    shape = RoundedCornerShape(999.dp)
+                                ) {
+                                    Text(
+                                        text = "${res.category.replace('_', ' ')} · ${res.confidence.uppercase()} CONFIDENCE",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = catColor,
+                                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
+                                    )
+                                }
+                                TextButton(onClick = { doctorViewModel.resetTriage() }) {
+                                    Text("New Scan")
+                                }
+                            }
+
+                            AiTierBadgeChip(tier = res.tierUsed)
+
+                            Text(
+                                text = res.primaryIssue,
+                                style = MaterialTheme.typography.headlineMedium,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                            Text(
+                                text = "Suspected species: ${res.suspectedSpecies}",
+                                style = MaterialTheme.typography.titleSmall,
+                                color = MaterialTheme.colorScheme.primary
+                            )
+
+                            Text(
+                                text = res.whyItHappened,
+                                style = MaterialTheme.typography.bodyLarge,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+
+                            if (!res.isSafetyBlocked) {
+                                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                                Text(
+                                    text = "7-Day Recovery Plan",
+                                    style = MaterialTheme.typography.titleMedium,
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+                                res.immediateSteps.forEachIndexed { idx, step ->
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        verticalAlignment = Alignment.Top
+                                    ) {
+                                        Surface(
+                                            shape = RoundedCornerShape(8.dp),
+                                            color = MaterialTheme.colorScheme.primaryContainer,
+                                            modifier = Modifier.size(24.dp)
+                                        ) {
+                                            Box(contentAlignment = Alignment.Center) {
+                                                Text(
+                                                    text = "${idx + 1}",
+                                                    style = MaterialTheme.typography.labelSmall,
+                                                    color = MaterialTheme.colorScheme.onPrimaryContainer
+                                                )
+                                            }
+                                        }
+                                        Spacer(Modifier.width(10.dp))
+                                        Text(
+                                            text = step,
+                                            style = MaterialTheme.typography.bodyMedium,
+                                            modifier = Modifier.weight(1f)
+                                        )
+                                    }
+                                }
+
+                                Surface(
+                                    color = MaterialTheme.colorScheme.surfaceVariant,
+                                    shape = RoundedCornerShape(14.dp),
+                                    modifier = Modifier.fillMaxWidth()
+                                ) {
+                                    Column(modifier = Modifier.padding(12.dp)) {
+                                        Text(
+                                            text = "Prevention Habit",
+                                            style = MaterialTheme.typography.labelMedium,
+                                            color = MaterialTheme.colorScheme.primary
+                                        )
+                                        Spacer(Modifier.height(2.dp))
+                                        Text(
+                                            text = res.preventionTip,
+                                            style = MaterialTheme.typography.bodyMedium
+                                        )
+                                    }
+                                }
+
+                                PetSafetyCard(
+                                    species = state.verifiedPetSafety,
+                                    suspectedName = res.suspectedSpecies
+                                )
+
+                                if (form.linkedPlant != null) {
+                                    Button(
+                                        onClick = { doctorViewModel.applyRecommendedScheduleToLinkedPlant() },
+                                        enabled = !state.appliedScheduleToPlant,
+                                        shape = RoundedCornerShape(14.dp),
+                                        colors = ButtonDefaults.buttonColors(
+                                            containerColor = MaterialTheme.colorScheme.secondary
+                                        ),
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .heightIn(min = 48.dp)
+                                            .testTag("apply_schedule_button")
+                                    ) {
+                                        if (state.appliedScheduleToPlant) {
+                                            Icon(Icons.Filled.Check, contentDescription = null)
+                                            Spacer(Modifier.width(8.dp))
+                                            Text("Updated ${form.linkedPlant?.name}'s check cadence!")
+                                        } else {
+                                            Text("Update ${form.linkedPlant?.name} to check every ~${res.recommendedCheckIntervalDays}d")
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                if (PromptDecisionEngine.shouldShowPostOpSupportCard(
+                        state = promptUserState,
+                        isSafetyBlocked = state.result.isSafetyBlocked
+                    )
+                ) {
+                    item(key = "post_op_support_card") {
+                        PostOperationSupportCard(
+                            onOpenDonationDialog = onOpenDonation,
+                            onDismiss = onDismissDonationBanner
+                        )
+                    }
+                }
+
+                item {
+                    CareCoachChatCard(
+                        messages = chatMessages,
+                        chatError = chatError,
+                        isStreaming = isChatStreaming,
+                        isListening = isListeningCoach,
+                        isSpeaking = isSpeakingCoach,
+                        questionInput = coachQuestionInput,
+                        onQuestionChange = { coachQuestionInput = it },
+                        onSend = { prompt ->
+                            doctorViewModel.sendCoachQuestion(prompt)
+                            coachQuestionInput = ""
+                        },
+                        onToggleMic = {
+                            if (isListeningCoach) {
+                                voiceHelper.stopListening()
+                            } else {
+                                val granted = ContextCompat.checkSelfPermission(
+                                    context,
+                                    Manifest.permission.RECORD_AUDIO
+                                ) == PackageManager.PERMISSION_GRANTED
+                                if (granted) {
+                                    voiceHelper.startListening { spoken ->
+                                        coachQuestionInput = spoken
+                                        doctorViewModel.sendCoachQuestion(spoken)
+                                    }
+                                } else {
+                                    coachAudioPermLauncher.launch(Manifest.permission.RECORD_AUDIO)
+                                }
+                            }
+                        },
+                        onSpeakMessage = { text ->
+                            if (isSpeakingCoach) voiceHelper.stopSpeaking()
+                            else voiceHelper.speak(text)
+                        }
+                    )
+                }
+            }
+
+            else -> Unit
+        }
+
+        // Past Saved Diagnoses
+        if (pastDiagnoses.isNotEmpty()) {
+            item {
+                BotanicalSectionHeader(
+                    title = "Saved Clinic History",
+                    subtitle = "Stored locally on your device"
+                )
+            }
+            items(pastDiagnoses, key = { it.id }) { item ->
+                PastDiagnosisCard(
+                    diagnosis = item,
+                    onDelete = { onDeleteDiagnosis(item.id) },
+                    modifier = Modifier.animateItem()
+                )
+            }
+        }
+
+        item { Spacer(Modifier.height(24.dp)) }
+    }
+}
+
+@Composable
+private fun TriageProgressStepper(
+    photoReady: Boolean,
+    contextReady: Boolean,
+    diagnosisDone: Boolean
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        StepPill(number = "1", label = "Photos", done = photoReady, active = !photoReady, modifier = Modifier.weight(1f))
+        StepPill(number = "2", label = "Context", done = diagnosisDone || contextReady, active = photoReady && !contextReady && !diagnosisDone, modifier = Modifier.weight(1f))
+        StepPill(number = "3", label = "Plan", done = diagnosisDone, active = photoReady && !diagnosisDone && contextReady, modifier = Modifier.weight(1f))
+    }
+}
+
+@Composable
+private fun StepPill(
+    number: String,
+    label: String,
+    done: Boolean,
+    active: Boolean,
+    modifier: Modifier = Modifier
+) {
+    val targetBg = when {
+        done -> StatusThriving.copy(alpha = 0.14f)
+        active -> MaterialTheme.colorScheme.primaryContainer
+        else -> MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f)
+    }
+    val targetFg = when {
+        done -> StatusThriving
+        active -> MaterialTheme.colorScheme.onPrimaryContainer
+        else -> MaterialTheme.colorScheme.onSurfaceVariant
+    }
+    val bg by animateColorAsState(targetValue = targetBg, animationSpec = tween(260), label = "step_pill_bg")
+    val fg by animateColorAsState(targetValue = targetFg, animationSpec = tween(260), label = "step_pill_fg")
+    Surface(
+        color = bg,
+        shape = RoundedCornerShape(14.dp),
+        modifier = modifier
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.Center,
+            modifier = Modifier.padding(vertical = 8.dp, horizontal = 8.dp)
+        ) {
+            Surface(
+                shape = CircleShape,
+                color = fg.copy(alpha = 0.18f),
+                modifier = Modifier.size(20.dp)
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    if (done) {
+                        Icon(
+                            Icons.Filled.Check,
+                            contentDescription = null,
+                            tint = fg,
+                            modifier = Modifier.size(13.dp)
+                        )
+                    } else {
+                        Text(number, style = MaterialTheme.typography.labelSmall, color = fg)
+                    }
+                }
+            }
+            Spacer(Modifier.width(6.dp))
+            Text(label, style = MaterialTheme.typography.labelMedium, color = fg)
+        }
+    }
+}
+
+@Composable
+private fun BotanicalScanningCard() {
+    val transition = rememberInfiniteTransition(label = "triage_scan")
+    val pulse by transition.animateFloat(
+        initialValue = 0.72f,
+        targetValue = 1.12f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(1050, easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "pulse_ring"
+    )
+    val orbitAngle by transition.animateFloat(
+        initialValue = 0f,
+        targetValue = (2.0 * Math.PI).toFloat(),
+        animationSpec = infiniteRepeatable(
+            animation = tween(2600, easing = LinearEasing),
+            repeatMode = RepeatMode.Restart
+        ),
+        label = "orbit_dots"
+    )
+    var phaseIndex by remember { mutableIntStateOf(0) }
+    LaunchedEffect(Unit) {
+        while (true) {
+            delay(2100)
+            phaseIndex = (phaseIndex + 1) % ANALYZING_PHASES.size
+        }
+    }
+
+    val primaryColor = MaterialTheme.colorScheme.primary
+    val tertiaryColor = MaterialTheme.colorScheme.tertiary
+
+    Card(
+        shape = RoundedCornerShape(24.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        border = BorderStroke(1.dp, primaryColor.copy(alpha = 0.35f)),
+        modifier = Modifier.fillMaxWidth().testTag("triage_analyzing_card")
+    ) {
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+            modifier = Modifier.fillMaxWidth().padding(24.dp)
+        ) {
+            Box(contentAlignment = Alignment.Center, modifier = Modifier.size(92.dp)) {
+                Canvas(modifier = Modifier.fillMaxSize()) {
+                    val cx = size.width / 2f
+                    val cy = size.height / 2f
+                    val baseR = size.minDimension * 0.35f
+                    val r = baseR * pulse
+                    drawCircle(
+                        color = primaryColor.copy(alpha = 0.14f),
+                        radius = r * 1.25f
+                    )
+                    drawCircle(
+                        color = tertiaryColor.copy(alpha = 0.45f),
+                        radius = r,
+                        style = Stroke(width = 2.dp.toPx())
+                    )
+                    val orbitR = baseR * 1.18f
+                    for (i in 0 until 3) {
+                        val a = orbitAngle + i * (2.0 * Math.PI / 3.0)
+                        val ox = cx + cos(a).toFloat() * orbitR
+                        val oy = cy + sin(a).toFloat() * orbitR
+                        drawCircle(
+                            color = if (i == 0) primaryColor else tertiaryColor,
+                            radius = (if (i == 0) 3.8.dp else 2.8.dp).toPx(),
+                            center = Offset(ox, oy)
+                        )
+                    }
+                }
+                Icon(
+                    imageVector = Icons.Filled.Eco,
+                    contentDescription = "Analyzing plant",
+                    tint = primaryColor,
+                    modifier = Modifier.size(32.dp)
+                )
+            }
+            Text(
+                text = "Botanical Triage in Progress",
+                style = MaterialTheme.typography.titleLarge,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+            AnimatedContent(
+                targetState = ANALYZING_PHASES[phaseIndex],
+                transitionSpec = { fadeIn(tween(260)) togetherWith fadeOut(tween(200)) },
+                label = "analyzing_phase_text"
+            ) { phaseText ->
+                Text(
+                    text = phaseText,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun PhotoCaptureSlot(
+    title: String,
+    subtitle: String,
+    photoUri: Uri?,
+    onCamera: () -> Unit,
+    onGallery: () -> Unit,
+    onClear: () -> Unit,
+    testTagPrefix: String,
+    modifier: Modifier = Modifier
+) {
+    Surface(
+        shape = RoundedCornerShape(16.dp),
+        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),
+        border = BorderStroke(
+            1.dp,
+            if (photoUri != null) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant
+        ),
+        modifier = modifier
+    ) {
+        Column(
+            modifier = Modifier.padding(10.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(112.dp)
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(MaterialTheme.colorScheme.surface),
+                contentAlignment = Alignment.Center
+            ) {
+                if (photoUri != null) {
+                    AsyncImage(
+                        model = photoUri,
+                        contentDescription = title,
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier.fillMaxSize()
+                    )
+                    IconButton(
+                        onClick = onClear,
+                        modifier = Modifier
+                            .align(Alignment.TopEnd)
+                            .size(48.dp)
+                    ) {
+                        Box(
+                            contentAlignment = Alignment.Center,
+                            modifier = Modifier
+                                .size(28.dp)
+                                .background(
+                                    MaterialTheme.colorScheme.surface.copy(alpha = 0.88f),
+                                    CircleShape
+                                )
+                        ) {
+                            Icon(
+                                Icons.Filled.Close,
+                                contentDescription = "Remove photo",
+                                modifier = Modifier.size(16.dp)
+                            )
+                        }
+                    }
+                } else {
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        modifier = Modifier.padding(8.dp)
+                    ) {
+                        Icon(
+                            Icons.Filled.Eco,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(28.dp)
+                        )
+                        Spacer(Modifier.height(4.dp))
+                        Text(
+                            text = title,
+                            style = MaterialTheme.typography.titleSmall,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        Text(
+                            text = subtitle,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
+            }
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                OutlinedButton(
+                    onClick = onCamera,
+                    contentPadding = PaddingValues(horizontal = 6.dp, vertical = 6.dp),
+                    shape = RoundedCornerShape(10.dp),
+                    modifier = Modifier
+                        .weight(1f)
+                        .heightIn(min = 48.dp)
+                        .testTag("${testTagPrefix}_camera_button")
+                ) {
+                    Icon(Icons.Filled.CameraAlt, contentDescription = "Take photo", modifier = Modifier.size(16.dp))
+                }
+                OutlinedButton(
+                    onClick = onGallery,
+                    contentPadding = PaddingValues(horizontal = 6.dp, vertical = 6.dp),
+                    shape = RoundedCornerShape(10.dp),
+                    modifier = Modifier
+                        .weight(1f)
+                        .heightIn(min = 48.dp)
+                        .testTag("${testTagPrefix}_picker_button")
+                ) {
+                    Icon(Icons.Filled.PhotoLibrary, contentDescription = "Pick photo", modifier = Modifier.size(16.dp))
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun CareCoachChatCard(
+    messages: List<CoachChatMessage>,
+    chatError: String?,
+    isStreaming: Boolean,
+    isListening: Boolean,
+    isSpeaking: Boolean,
+    questionInput: String,
+    onQuestionChange: (String) -> Unit,
+    onSend: (String) -> Unit,
+    onToggleMic: () -> Unit,
+    onSpeakMessage: (String) -> Unit
+) {
+    Card(
+        shape = RoundedCornerShape(22.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = "Ask Follow-Up Care Coach",
+                    style = MaterialTheme.typography.titleLarge
+                )
+                if (isListening) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        VoiceEqualizerBars(barColor = MaterialTheme.colorScheme.primary)
+                        Text(
+                            text = "Listening…",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                    }
+                }
+            }
+            if (messages.isEmpty()) {
+                Row(
+                    modifier = Modifier.horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    COACH_QUICK_PROMPTS.forEach { prompt ->
+                        FilterChip(
+                            selected = false,
+                            onClick = { onSend(prompt) },
+                            label = { Text(prompt, style = MaterialTheme.typography.labelMedium) }
+                        )
+                    }
+                }
+            } else {
+                messages.forEach { msg ->
+                    val align = if (msg.isUser) Alignment.End else Alignment.Start
+                    val bg = if (msg.isUser) {
+                        MaterialTheme.colorScheme.primaryContainer
+                    } else {
+                        MaterialTheme.colorScheme.surfaceVariant
+                    }
+                    Column(modifier = Modifier.fillMaxWidth(), horizontalAlignment = align) {
+                        Surface(
+                            color = bg,
+                            shape = RoundedCornerShape(16.dp),
+                            modifier = Modifier.fillMaxWidth(0.92f)
+                        ) {
+                            Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                if (!msg.isUser && msg.isOfflineReply) {
+                                    Text(
+                                        text = "OFFLINE COACH · 0 CREDITS",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.secondary
+                                    )
+                                }
+                                Text(
+                                    text = if (msg.text.isBlank() && msg.isStreaming) "Thinking…" else msg.text,
+                                    style = MaterialTheme.typography.bodyMedium
+                                )
+                                if (!msg.isUser && !msg.isStreaming && msg.text.isNotBlank()) {
+                                    IconButton(
+                                        onClick = { onSpeakMessage(msg.text) },
+                                        modifier = Modifier.align(Alignment.End).size(48.dp)
+                                    ) {
+                                        Icon(
+                                            imageVector = if (isSpeaking) Icons.Filled.Stop else Icons.AutoMirrored.Filled.VolumeUp,
+                                            contentDescription = if (isSpeaking) "Stop reading" else "Read reply aloud",
+                                            tint = MaterialTheme.colorScheme.primary,
+                                            modifier = Modifier.size(20.dp)
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            if (!chatError.isNullOrBlank()) {
+                Text(
+                    text = chatError,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.error
+                )
+            }
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                OutlinedTextField(
+                    value = questionInput,
+                    onValueChange = onQuestionChange,
+                    placeholder = { Text("Ask or tap mic…") },
+                    singleLine = true,
+                    shape = RoundedCornerShape(14.dp),
+                    modifier = Modifier.weight(1f).testTag("coach_question_input")
+                )
+                IconButton(
+                    onClick = onToggleMic,
+                    enabled = !isStreaming,
+                    modifier = Modifier.size(48.dp).testTag("coach_mic_button")
+                ) {
+                    Icon(
+                        imageVector = if (isListening) Icons.Filled.Stop else Icons.Filled.Mic,
+                        contentDescription = if (isListening) "Stop voice input" else "Ask by voice",
+                        tint = if (isListening) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary
+                    )
+                }
+                IconButton(
+                    onClick = { onSend(questionInput) },
+                    enabled = questionInput.isNotBlank() && !isStreaming,
+                    modifier = Modifier.size(48.dp).testTag("coach_send_button")
+                ) {
+                    if (isStreaming) {
+                        CircularProgressIndicator(strokeWidth = 2.dp, modifier = Modifier.size(20.dp))
+                    } else {
+                        Icon(
+                            Icons.AutoMirrored.Filled.Send,
+                            contentDescription = "Send question",
+                            tint = MaterialTheme.colorScheme.primary
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun PastDiagnosisCard(
+    diagnosis: DiagnosisEntity,
+    onDelete: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val dateLabel = remember(diagnosis.createdAt) {
+        SimpleDateFormat("MMM d, yyyy", Locale.getDefault()).format(Date(diagnosis.createdAt))
+    }
+    var expanded by remember { mutableStateOf(false) }
+
+    Card(
+        onClick = { expanded = !expanded },
+        shape = RoundedCornerShape(18.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        modifier = modifier.fillMaxWidth()
+    ) {
+        Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                if (!diagnosis.photoUri.isNullOrBlank()) {
+                    AsyncImage(
+                        model = diagnosis.photoUri,
+                        contentDescription = diagnosis.plantName,
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier.size(48.dp).clip(RoundedCornerShape(12.dp))
+                    )
+                    Spacer(Modifier.width(12.dp))
+                }
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = diagnosis.primaryIssue,
+                        style = MaterialTheme.typography.titleMedium
+                    )
+                    Text(
+                        text = "${diagnosis.plantName} · $dateLabel · ${diagnosis.soilState}",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                IconButton(
+                    onClick = onDelete,
+                    modifier = Modifier.size(48.dp)
+                ) {
+                    Icon(
+                        Icons.Filled.DeleteOutline,
+                        contentDescription = "Delete saved diagnosis",
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+            AnimatedVisibility(visible = expanded) {
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    Text(diagnosis.whyItHappened, style = MaterialTheme.typography.bodyMedium)
+                    diagnosis.immediateStepsSerialized
+                        .split("\n")
+                        .filter { it.isNotBlank() }
+                        .forEachIndexed { idx, step ->
+                            Text(
+                                text = "${idx + 1}. $step",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                        }
+                }
+            }
+        }
+    }
+}

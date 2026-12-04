@@ -1,0 +1,40 @@
+<resources>
+    <string name="app_name">LeafCoach</string>
+    <string name="tagline_offline_first">Offline-first care · No account required</string>
+
+    <!-- Navigation -->
+    <string name="nav_today">Today</string>
+    <string name="nav_doctor">Doctor</string>
+    <string name="nav_garden">Garden</string>
+    <string name="nav_tools">Tools</string>
+
+    <!-- Today / Check-Back Queue -->
+    <string name="today_title">Moisture Check-Ins</string>
+    <string name="today_subtitle">Check soil before pouring — never overwater again</string>
+    <string name="action_watered">Watered</string>
+    <string name="action_still_damp">Still Damp (+3d)</string>
+    <string name="action_dry_early">Dry Early (-2d)</string>
+    <string name="empty_garden_title">Your Windowsill Awaits</string>
+    <string name="empty_garden_body">Add a plant in seconds with pot and soil details for adaptive check-back reminders, or run an instant AI Leaf Triage.</string>
+    <string name="cta_add_plant">Add Plant</string>
+    <string name="cta_quick_triage">Diagnose a Leaf</string>
+
+    <!-- Plant Doctor Triage -->
+    <string name="doctor_title">Plant Doctor</string>
+    <string name="doctor_subtitle">Context-first AI triage for accurate recovery plans</string>
+    <string name="triage_step_photos">1. Leaf &amp; Pot Photos</string>
+    <string name="triage_step_context">2. Soil &amp; Pot Context</string>
+    <string name="triage_step_result">3. Diagnosis &amp; Care Plan</string>
+    <string name="btn_take_photo">Camera</string>
+    <string name="btn_pick_photo">Photo Picker</string>
+    <string name="btn_analyze_plant">Run AI Triage Diagnosis</string>
+    <string name="doctor_safety_disclaimer">For ornamental houseplants only. Never use for mushroom or foraging edibility. Pet toxicity is cross-checked against verified ASPCA reference data.</string>
+
+    <!-- Tools -->
+    <string name="tools_title">Greenhouse Tools</string>
+    <string name="tool_light_meter">Ambient Light Meter</string>
+    <string name="tool_toxicity_guide">Verified Pet Safety Guide</string>
+    <string name="tool_nfc_tags">NFC Pot Tag Linker</string>
+    <string name="tool_reminders">Check-In Reminders</string>
+    <string name="widget_description">1-tap soil moisture check-ins right from your home screen.</string>
+</resources>
