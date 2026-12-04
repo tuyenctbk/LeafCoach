@@ -40,9 +40,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.BuildConfig
+import com.example.R
 import com.example.analytics.PromptDecision
 import com.example.analytics.PromptUserState
 import com.example.data.local.AppEventEntity
@@ -82,9 +84,9 @@ fun CommunityAndAnalyticsCard(
                 )
                 Spacer(Modifier.width(8.dp))
                 Column(modifier = Modifier.weight(1f)) {
-                    Text("Community, Updates & Smart Prompts", style = MaterialTheme.typography.titleLarge)
+                    Text(stringResource(R.string.community_title), style = MaterialTheme.typography.titleLarge)
                     Text(
-                        text = "v${BuildConfig.VERSION_NAME} · Frequency-minimized prompts & local event log",
+                        text = stringResource(R.string.community_sub, BuildConfig.VERSION_NAME),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -103,7 +105,7 @@ fun CommunityAndAnalyticsCard(
                 ) {
                     Icon(Icons.Filled.Share, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(5.dp))
-                    Text("Share", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(stringResource(R.string.action_share), maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
                 OutlinedButton(
                     onClick = onRateClick,
@@ -113,7 +115,7 @@ fun CommunityAndAnalyticsCard(
                 ) {
                     Icon(Icons.Filled.StarRate, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(5.dp))
-                    Text("Rate", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(stringResource(R.string.action_rate), maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
                 OutlinedButton(
                     onClick = onCheckUpdateClick,
@@ -123,7 +125,7 @@ fun CommunityAndAnalyticsCard(
                 ) {
                     Icon(Icons.Filled.SystemUpdate, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(5.dp))
-                    Text("Updates", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(stringResource(R.string.action_updates), maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }
 
@@ -155,8 +157,8 @@ fun CommunityAndAnalyticsCard(
                 )
                 Spacer(Modifier.width(6.dp))
                 Text(
-                    if (showEventLog) "Hide Event Log & Prompt Guardrails"
-                    else "Inspect Event Log & Prompt Guardrails (${recentEvents.size})"
+                    if (showEventLog) stringResource(R.string.community_hide_log)
+                    else stringResource(R.string.community_show_log, recentEvents.size)
                 )
             }
 
@@ -172,7 +174,7 @@ fun CommunityAndAnalyticsCard(
                             verticalArrangement = Arrangement.spacedBy(5.dp)
                         ) {
                             Text(
-                                text = "Anti-Spam Prompt Algorithm",
+                                text = stringResource(R.string.community_algo_title),
                                 style = MaterialTheme.typography.titleSmall,
                                 color = MaterialTheme.colorScheme.primary
                             )
@@ -215,21 +217,21 @@ fun CommunityAndAnalyticsCard(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            text = "Recent On-Device Events (${recentEvents.size})",
+                            text = stringResource(R.string.community_events_title, recentEvents.size),
                             style = MaterialTheme.typography.titleSmall
                         )
                         if (recentEvents.isNotEmpty()) {
                             TextButton(onClick = onClearEventLog) {
                                 Icon(Icons.Filled.DeleteSweep, contentDescription = null, modifier = Modifier.size(16.dp))
                                 Spacer(Modifier.width(4.dp))
-                                Text("Clear")
+                                Text(stringResource(R.string.action_clear))
                             }
                         }
                     }
 
                     if (recentEvents.isEmpty()) {
                         Text(
-                            text = "No events recorded yet in this log.",
+                            text = stringResource(R.string.community_events_empty),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )

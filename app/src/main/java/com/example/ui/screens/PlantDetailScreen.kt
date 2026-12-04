@@ -48,8 +48,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import android.net.Uri
+import com.example.R
 import com.example.data.BotanicalCatalog
 import com.example.data.CareScheduleEngine
 import com.example.data.local.CareLogEntity
@@ -116,7 +118,7 @@ fun PlantDetailScreen(
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
             TopAppBar(
-                title = { Text(plant?.name ?: "Plant Detail") },
+                title = { Text(plant?.name ?: stringResource(R.string.detail_fallback_title)) },
                 windowInsets = WindowInsets(0, 0, 0, 0),
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = MaterialTheme.colorScheme.background
@@ -128,7 +130,7 @@ fun PlantDetailScreen(
                     ) {
                         Icon(
                             Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Navigate back"
+                            contentDescription = stringResource(R.string.action_back)
                         )
                     }
                 },
@@ -140,7 +142,7 @@ fun PlantDetailScreen(
                         ) {
                             Icon(
                                 Icons.Filled.Edit,
-                                contentDescription = "Edit plant",
+                                contentDescription = stringResource(R.string.action_edit),
                                 tint = MaterialTheme.colorScheme.primary
                             )
                         }
@@ -150,7 +152,7 @@ fun PlantDetailScreen(
                         ) {
                             Icon(
                                 Icons.Filled.DeleteOutline,
-                                contentDescription = "Delete plant",
+                                contentDescription = stringResource(R.string.action_remove),
                                 tint = MaterialTheme.colorScheme.error
                             )
                         }
@@ -165,9 +167,9 @@ fun PlantDetailScreen(
                 verticalArrangement = Arrangement.Center,
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Text("Plant not found.", style = MaterialTheme.typography.titleLarge)
+                Text(stringResource(R.string.detail_not_found), style = MaterialTheme.typography.titleLarge)
                 Spacer(Modifier.height(12.dp))
-                Button(onClick = onBack) { Text("Back to Garden") }
+                Button(onClick = onBack) { Text(stringResource(R.string.detail_back_garden)) }
             }
             return@Scaffold
         }
@@ -221,18 +223,18 @@ fun PlantDetailScreen(
                             horizontalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
                             MetricPill(
-                                label = "NEXT CHECK",
+                                label = stringResource(R.string.metric_next_check),
                                 value = checkStatus,
                                 modifier = Modifier.weight(1f)
                             )
                             MetricPill(
-                                label = "CADENCE",
-                                value = "Every ${breakdown.computedDays}d",
+                                label = stringResource(R.string.metric_cadence),
+                                value = stringResource(R.string.every_days, breakdown.computedDays),
                                 modifier = Modifier.weight(1f)
                             )
                             if (effectiveLux != null) {
                                 MetricPill(
-                                    label = if (plant.lastLuxReading != null) "LIGHT" else "ROOM LIGHT",
+                                    label = if (plant.lastLuxReading != null) stringResource(R.string.metric_light) else stringResource(R.string.metric_room_light),
                                     value = "$effectiveLux lx",
                                     modifier = Modifier.weight(1f)
                                 )
@@ -287,7 +289,7 @@ fun PlantDetailScreen(
                                     )
                                     Spacer(Modifier.width(6.dp))
                                     Text(
-                                        text = "NFC Pot Tag linked: ${plant.nfcTagId}",
+                                        text = stringResource(R.string.nfc_linked, plant.nfcTagId),
                                         style = MaterialTheme.typography.labelSmall,
                                         color = MaterialTheme.colorScheme.onPrimaryContainer
                                     )
@@ -312,7 +314,7 @@ fun PlantDetailScreen(
                         ) {
                             Icon(Icons.Filled.AutoAwesome, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(8.dp))
-                            Text("Run AI Leaf Triage for ${plant.name}")
+                            Text(stringResource(R.string.btn_triage_plant, plant.name))
                         }
                     }
                 }
@@ -331,11 +333,11 @@ fun PlantDetailScreen(
                         verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         Text(
-                            text = "Why Every ${breakdown.computedDays} Days?",
+                            text = stringResource(R.string.why_cadence_title, breakdown.computedDays),
                             style = MaterialTheme.typography.titleLarge
                         )
                         Text(
-                            text = "LeafCoach shows the exact environmental math behind your moisture check-back schedule:",
+                            text = stringResource(R.string.why_cadence_sub),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -397,7 +399,11 @@ fun PlantDetailScreen(
                             Spacer(Modifier.width(10.dp))
                             Column {
                                 Text(
-                                    text = "Ideal Light: ${verifiedSpecies.idealMinLux}–${verifiedSpecies.idealMaxLux} lx",
+                                    text = stringResource(
+                                        R.string.ideal_light_range,
+                                        verifiedSpecies.idealMinLux,
+                                        verifiedSpecies.idealMaxLux
+                                    ),
                                     style = MaterialTheme.typography.titleSmall
                                 )
                                 Text(
@@ -434,8 +440,8 @@ fun PlantDetailScreen(
             if (diagnoses.isNotEmpty()) {
                 item {
                     BotanicalSectionHeader(
-                        title = "Plant Doctor History",
-                        subtitle = "${diagnoses.size} recorded triage session${if (diagnoses.size == 1) "" else "s"}"
+                        title = stringResource(R.string.history_doctor_title),
+                        subtitle = stringResource(R.string.history_doctor_sub, diagnoses.size)
                     )
                 }
                 items(diagnoses, key = { "diag_${it.id}" }) { diag ->
@@ -469,14 +475,14 @@ fun PlantDetailScreen(
             // Care Activity Timeline
             item {
                 BotanicalSectionHeader(
-                    title = "Care Timeline",
-                    subtitle = "Check-back & measurement history"
+                    title = stringResource(R.string.timeline_title),
+                    subtitle = stringResource(R.string.timeline_sub)
                 )
             }
             if (careLogs.isEmpty()) {
                 item {
                     Text(
-                        text = "No care logs yet.",
+                        text = stringResource(R.string.timeline_empty),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -533,8 +539,8 @@ fun PlantDetailScreen(
     if (showDeleteDialog && plant != null) {
         AlertDialog(
             onDismissRequest = { showDeleteDialog = false },
-            title = { Text("Remove ${plant.name}?") },
-            text = { Text("This deletes ${plant.name} and its local care timeline from your device.") },
+            title = { Text(stringResource(R.string.dialog_remove_title, plant.name)) },
+            text = { Text(stringResource(R.string.dialog_remove_body)) },
             confirmButton = {
                 TextButton(
                     onClick = {
@@ -542,12 +548,12 @@ fun PlantDetailScreen(
                         onDeletePlant(plant)
                     }
                 ) {
-                    Text("Remove", color = MaterialTheme.colorScheme.error)
+                    Text(stringResource(R.string.action_remove), color = MaterialTheme.colorScheme.error)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showDeleteDialog = false }) {
-                    Text("Cancel")
+                    Text(stringResource(R.string.action_cancel))
                 }
             }
         )

@@ -55,12 +55,14 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import com.example.R
 import com.example.util.CameraLightMeterEngine
 import com.example.util.CameraLightTelemetry
 import java.util.concurrent.Executors
@@ -144,7 +146,7 @@ fun CameraLightPreviewView(
                         provider.hasCamera(CameraSelector.DEFAULT_FRONT_CAMERA) -> CameraSelector.DEFAULT_FRONT_CAMERA
                         else -> {
                             activeLensSupported = false
-                            latestOnError("No camera hardware available on this device.")
+                            latestOnError(context.getString(R.string.light_cam_none))
                             return@addListener
                         }
                     }
@@ -224,7 +226,7 @@ fun CameraLightPreviewView(
                     activeLensSupported = true
                 } catch (e: Exception) {
                     Log.w(TAG, "CameraX bind failed", e)
-                    latestOnError("Camera preview unavailable. Switch to hardware sensor or window estimate.")
+                    latestOnError(context.getString(R.string.light_cam_unavailable))
                 }
             },
             ContextCompat.getMainExecutor(context)
@@ -302,9 +304,9 @@ fun CameraLightPreviewView(
             ) {
                 Text(
                     text = when {
-                        isReadingLocked -> "LOCKED · HOLD"
-                        telemetry.usedExposureMetadata -> "CAMERA OPTICS · LIVE"
-                        else -> "CAMERA LUMA · LIVE"
+                        isReadingLocked -> stringResource(R.string.light_hud_locked)
+                        telemetry.usedExposureMetadata -> stringResource(R.string.light_hud_optics)
+                        else -> stringResource(R.string.light_hud_luma)
                     },
                     style = MaterialTheme.typography.labelSmall,
                     color = if (isReadingLocked) Color(0xFFFFD166) else Color.White,

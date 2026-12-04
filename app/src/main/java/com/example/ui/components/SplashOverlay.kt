@@ -53,6 +53,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.example.R
 import com.example.ui.theme.OnForestPrimary
@@ -267,13 +268,13 @@ fun LeafCoachSplashOverlay(
                     }
                 ) {
                     Text(
-                        text = "LeafCoach",
+                        text = stringResource(R.string.app_name),
                         style = MaterialTheme.typography.displayLarge,
                         color = OnForestPrimary
                     )
                     Spacer(Modifier.height(6.dp))
                     Text(
-                        text = "Plant Doctor & Care Coach",
+                        text = stringResource(R.string.splash_subtitle),
                         style = MaterialTheme.typography.titleMedium,
                         color = SplashMintGlow
                     )
@@ -285,7 +286,7 @@ fun LeafCoachSplashOverlay(
                         modifier = Modifier.alpha(pillAlpha.value)
                     ) {
                         Text(
-                            text = "OFFLINE-FIRST · ADAPTIVE CARE",
+                            text = stringResource(R.string.splash_badge),
                             style = MaterialTheme.typography.labelSmall,
                             color = SplashGoldAccent,
                             modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp)
@@ -314,7 +315,7 @@ fun LeafCoachSplashOverlay(
             }
 
             Text(
-                text = "Tap anywhere to continue",
+                text = stringResource(R.string.splash_tap_hint),
                 style = MaterialTheme.typography.labelSmall,
                 color = OnForestPrimary.copy(alpha = 0.45f * pillAlpha.value),
                 modifier = Modifier

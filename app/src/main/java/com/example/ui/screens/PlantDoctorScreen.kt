@@ -96,6 +96,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -132,27 +133,27 @@ import kotlin.math.cos
 import kotlin.math.roundToInt
 import kotlin.math.sin
 
-private val SYMPTOM_CHIPS = listOf(
-    "Yellowing lower leaves",
-    "Crispy brown tips",
-    "Dark wet spots",
-    "Tiny webbing / bugs",
-    "Drooping stems",
-    "Cold draft / moved spot",
-    "White powder on soil"
+private val SYMPTOM_CHIP_RES = listOf(
+    R.string.symptom_1,
+    R.string.symptom_2,
+    R.string.symptom_3,
+    R.string.symptom_4,
+    R.string.symptom_5,
+    R.string.symptom_6,
+    R.string.symptom_7
 )
 
-private val COACH_QUICK_PROMPTS = listOf(
-    "Should I prune the damaged leaf?",
-    "How do I check for root rot?",
-    "Is tap water okay for this plant?"
+private val COACH_QUICK_PROMPT_RES = listOf(
+    R.string.coach_prompt_1,
+    R.string.coach_prompt_2,
+    R.string.coach_prompt_3
 )
 
-private val ANALYZING_PHASES = listOf(
-    "Inspecting leaf chlorosis, veins & margins…",
-    "Weighing soil moisture, pot & drainage clues…",
-    "Cross-checking offline ASPCA pet toxicity data…",
-    "Drafting your 7-day botanical recovery plan…"
+private val ANALYZING_PHASE_RES = listOf(
+    R.string.scan_phase_1,
+    R.string.scan_phase_2,
+    R.string.scan_phase_3,
+    R.string.scan_phase_4
 )
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -203,7 +204,7 @@ fun PlantDoctorScreen(
                 doctorViewModel.sendCoachQuestion(spoken)
             }
         } else {
-            onShowMessage("Microphone permission denied for voice questions.")
+            onShowMessage(context.getString(R.string.doctor_mic_denied))
         }
     }
 
@@ -315,7 +316,7 @@ fun PlantDoctorScreen(
                             shape = RoundedCornerShape(999.dp)
                         ) {
                             Text(
-                                text = "CONTEXT-FIRST AI TRIAGE",
+                                text = stringResource(R.string.doctor_badge),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onPrimaryContainer,
                                 modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
@@ -323,13 +324,13 @@ fun PlantDoctorScreen(
                         }
                         Spacer(Modifier.height(8.dp))
                         Text(
-                            text = "Leaf Triage Clinic",
+                            text = stringResource(R.string.doctor_clinic_title),
                             style = MaterialTheme.typography.headlineMedium,
                             color = MaterialTheme.colorScheme.onSurface
                         )
                         Spacer(Modifier.height(4.dp))
                         Text(
-                            text = "Combine leaf photos with soil & drainage clues so AI never confuses root rot with thirst.",
+                            text = stringResource(R.string.doctor_clinic_sub),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -371,7 +372,7 @@ fun PlantDoctorScreen(
                     drafts = pendingDrafts,
                     onLoadDraft = { draft ->
                         doctorViewModel.loadDraftIntoForm(draft, plants)
-                        onShowMessage("Loaded queued scan for ${draft.plantName}")
+                        onShowMessage(context.getString(R.string.doctor_draft_loaded, draft.plantName))
                     },
                     onDeleteDraft = onDeleteDraft
                 )
@@ -383,7 +384,7 @@ fun PlantDoctorScreen(
             item {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
-                        text = "Diagnosing a plant in your greenhouse?",
+                        text = stringResource(R.string.doctor_link_prompt),
                         style = MaterialTheme.typography.titleSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -394,7 +395,7 @@ fun PlantDoctorScreen(
                         FilterChip(
                             selected = form.linkedPlant == null,
                             onClick = { doctorViewModel.selectLinkedPlant(null) },
-                            label = { Text("Quick Standalone Scan") },
+                            label = { Text(stringResource(R.string.doctor_standalone)) },
                             modifier = Modifier.testTag("triage_standalone_chip")
                         )
                         plants.forEach { plant ->
@@ -420,7 +421,7 @@ fun PlantDoctorScreen(
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Text(
-                                text = "Pre-filled pot, soil & watering history from ${form.linkedPlant?.name}.",
+                                text = stringResource(R.string.doctor_prefilled, form.linkedPlant?.name.orEmpty()),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onPrimaryContainer,
                                 modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
@@ -444,7 +445,7 @@ fun PlantDoctorScreen(
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     Text(
-                        text = "1. Leaf & Soil Photos",
+                        text = stringResource(R.string.triage_step_photos),
                         style = MaterialTheme.typography.titleLarge,
                         color = MaterialTheme.colorScheme.onSurface
                     )
@@ -455,7 +456,7 @@ fun PlantDoctorScreen(
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Text(
-                                text = "Camera permission was denied. You can still pick a photo using the zero-permission Photo Picker below.",
+                                text = stringResource(R.string.recovery_cam_denied),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSecondaryContainer,
                                 modifier = Modifier.padding(10.dp)
@@ -467,8 +468,8 @@ fun PlantDoctorScreen(
                         horizontalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
                         PhotoCaptureSlot(
-                            title = "Damaged Leaf *",
-                            subtitle = "Close-up in bright light",
+                            title = stringResource(R.string.photo_leaf_title),
+                            subtitle = stringResource(R.string.photo_leaf_sub),
                             photoUri = form.leafPhotoUri,
                             onCamera = { launchCameraFor("leaf") },
                             onGallery = {
@@ -481,8 +482,8 @@ fun PlantDoctorScreen(
                             modifier = Modifier.weight(1f)
                         )
                         PhotoCaptureSlot(
-                            title = "Pot & Soil (Optional)",
-                            subtitle = "Improves accuracy",
+                            title = stringResource(R.string.photo_pot_title),
+                            subtitle = stringResource(R.string.photo_pot_sub),
                             photoUri = form.potPhotoUri,
                             onCamera = { launchCameraFor("pot") },
                             onGallery = {
@@ -512,12 +513,12 @@ fun PlantDoctorScreen(
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     Text(
-                        text = "2. 15-Second Context Triage",
+                        text = stringResource(R.string.triage_step_context),
                         style = MaterialTheme.typography.titleLarge,
                         color = MaterialTheme.colorScheme.onSurface
                     )
 
-                    Text("How does the soil feel 2 inches down?", style = MaterialTheme.typography.titleSmall)
+                    Text(stringResource(R.string.doctor_soil_q), style = MaterialTheme.typography.titleSmall)
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -537,18 +538,18 @@ fun PlantDoctorScreen(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text("Pot has drainage holes?", style = MaterialTheme.typography.titleSmall)
+                        Text(stringResource(R.string.doctor_drainage_q), style = MaterialTheme.typography.titleSmall)
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             FilterChip(
                                 selected = form.hasDrainage,
                                 onClick = { doctorViewModel.setHasDrainage(true) },
-                                label = { Text("Yes") },
+                                label = { Text(stringResource(R.string.action_yes)) },
                                 modifier = Modifier.testTag("drainage_yes_chip")
                             )
                             FilterChip(
                                 selected = !form.hasDrainage,
                                 onClick = { doctorViewModel.setHasDrainage(false) },
-                                label = { Text("No") },
+                                label = { Text(stringResource(R.string.action_no)) },
                                 modifier = Modifier.testTag("drainage_no_chip")
                             )
                         }
@@ -559,9 +560,13 @@ fun PlantDoctorScreen(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
-                            Text("Last watered", style = MaterialTheme.typography.titleSmall)
+                            Text(stringResource(R.string.label_last_watered), style = MaterialTheme.typography.titleSmall)
                             Text(
-                                text = if (form.daysSinceLastWater == 0) "Today" else "${form.daysSinceLastWater} days ago",
+                                text = if (form.daysSinceLastWater == 0) {
+                                    stringResource(R.string.value_today)
+                                } else {
+                                    stringResource(R.string.value_days_ago, form.daysSinceLastWater)
+                                },
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.primary
                             )
@@ -574,7 +579,7 @@ fun PlantDoctorScreen(
                         )
                     }
 
-                    Text("Pot material", style = MaterialTheme.typography.titleSmall)
+                    Text(stringResource(R.string.label_pot_material), style = MaterialTheme.typography.titleSmall)
                     Row(
                         modifier = Modifier.horizontalScroll(rememberScrollState()),
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -588,7 +593,7 @@ fun PlantDoctorScreen(
                         }
                     }
 
-                    Text("Soil mix", style = MaterialTheme.typography.titleSmall)
+                    Text(stringResource(R.string.label_soil_mix), style = MaterialTheme.typography.titleSmall)
                     Row(
                         modifier = Modifier.horizontalScroll(rememberScrollState()),
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -602,12 +607,13 @@ fun PlantDoctorScreen(
                         }
                     }
 
-                    Text("Any extra clues? (Optional)", style = MaterialTheme.typography.titleSmall)
+                    Text(stringResource(R.string.doctor_clues_q), style = MaterialTheme.typography.titleSmall)
                     FlowRow(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
-                        SYMPTOM_CHIPS.forEach { symptom ->
+                        SYMPTOM_CHIP_RES.forEach { resId ->
+                            val symptom = stringResource(resId)
                             FilterChip(
                                 selected = symptom in form.selectedSymptoms,
                                 onClick = { doctorViewModel.toggleSymptom(symptom) },
@@ -619,8 +625,8 @@ fun PlantDoctorScreen(
                     OutlinedTextField(
                         value = form.customNote,
                         onValueChange = { doctorViewModel.setCustomNote(it) },
-                        label = { Text("Anything else noticed? (Optional)") },
-                        placeholder = { Text("e.g., sits near AC vent, repotted last week") },
+                        label = { Text(stringResource(R.string.doctor_note_label)) },
+                        placeholder = { Text(stringResource(R.string.doctor_note_hint)) },
                         singleLine = false,
                         maxLines = 2,
                         shape = RoundedCornerShape(14.dp),
@@ -643,14 +649,14 @@ fun PlantDoctorScreen(
                                 modifier = Modifier.size(20.dp)
                             )
                             Spacer(Modifier.width(10.dp))
-                            Text("Analyzing leaf & soil context…")
+                            Text(stringResource(R.string.btn_analyzing))
                         } else {
                             Icon(Icons.Filled.AutoAwesome, contentDescription = null)
                             Spacer(Modifier.width(8.dp))
                             val modeTag = when {
-                                quota.isUsingByok -> "Run AI Triage (BYOK)"
-                                quota.shouldPreferEcoLite -> "Run Eco Lite AI Triage (${quota.visionRemaining} left)"
-                                else -> "Run AI Triage (${quota.visionRemaining}/${quota.totalVisionAllowance} today)"
+                                quota.isUsingByok -> stringResource(R.string.btn_run_triage_byok)
+                                quota.shouldPreferEcoLite -> stringResource(R.string.btn_run_triage_eco, quota.visionRemaining)
+                                else -> stringResource(R.string.btn_run_triage_count, quota.visionRemaining, quota.totalVisionAllowance)
                             }
                             Text(modeTag, style = MaterialTheme.typography.labelLarge)
                         }
@@ -667,7 +673,7 @@ fun PlantDoctorScreen(
                     ) {
                         Icon(Icons.Filled.OfflineBolt, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(8.dp))
-                        Text("Instant Offline Context Triage (0 credits)")
+                        Text(stringResource(R.string.btn_offline_triage))
                     }
 
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -679,7 +685,7 @@ fun PlantDoctorScreen(
                         )
                         Spacer(Modifier.width(6.dp))
                         Text(
-                            text = "Ornamental houseplants only. Never for mushrooms/foraging. Pet safety verified against offline ASPCA data.",
+                            text = stringResource(R.string.doctor_safety_disclaimer),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -740,7 +746,7 @@ fun PlantDoctorScreen(
                                 )
                                 Spacer(Modifier.width(8.dp))
                                 Text(
-                                    text = "Diagnosis could not complete",
+                                    text = stringResource(R.string.doctor_error_title),
                                     style = MaterialTheme.typography.titleMedium,
                                     color = MaterialTheme.colorScheme.onErrorContainer
                                 )
@@ -757,13 +763,13 @@ fun PlantDoctorScreen(
                                 ) {
                                     Icon(Icons.Filled.Refresh, contentDescription = null)
                                     Spacer(Modifier.width(6.dp))
-                                    Text("Retry Eco Lite")
+                                    Text(stringResource(R.string.btn_retry_eco))
                                 }
                                 OutlinedButton(
                                     onClick = { doctorViewModel.runOfflineRuleTriage(context) },
                                     modifier = Modifier.heightIn(min = 48.dp)
                                 ) {
-                                    Text("Offline Triage")
+                                    Text(stringResource(R.string.btn_offline_short))
                                 }
                             }
                         }
@@ -803,7 +809,7 @@ fun PlantDoctorScreen(
                                     )
                                 }
                                 TextButton(onClick = { doctorViewModel.resetTriage() }) {
-                                    Text("New Scan")
+                                    Text(stringResource(R.string.btn_new_scan))
                                 }
                             }
 
@@ -815,7 +821,7 @@ fun PlantDoctorScreen(
                                 color = MaterialTheme.colorScheme.onSurface
                             )
                             Text(
-                                text = "Suspected species: ${res.suspectedSpecies}",
+                                text = stringResource(R.string.label_suspected_species, res.suspectedSpecies),
                                 style = MaterialTheme.typography.titleSmall,
                                 color = MaterialTheme.colorScheme.primary
                             )
@@ -829,7 +835,7 @@ fun PlantDoctorScreen(
                             if (!res.isSafetyBlocked) {
                                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                                 Text(
-                                    text = "7-Day Recovery Plan",
+                                    text = stringResource(R.string.plan_7day_title),
                                     style = MaterialTheme.typography.titleMedium,
                                     color = MaterialTheme.colorScheme.onSurface
                                 )
@@ -867,7 +873,7 @@ fun PlantDoctorScreen(
                                 ) {
                                     Column(modifier = Modifier.padding(12.dp)) {
                                         Text(
-                                            text = "Prevention Habit",
+                                            text = stringResource(R.string.plan_prevention),
                                             style = MaterialTheme.typography.labelMedium,
                                             color = MaterialTheme.colorScheme.primary
                                         )
@@ -900,9 +906,9 @@ fun PlantDoctorScreen(
                                         if (state.appliedScheduleToPlant) {
                                             Icon(Icons.Filled.Check, contentDescription = null)
                                             Spacer(Modifier.width(8.dp))
-                                            Text("Updated ${form.linkedPlant?.name}'s check cadence!")
+                                            Text(stringResource(R.string.btn_updated_cadence))
                                         } else {
-                                            Text("Update ${form.linkedPlant?.name} to check every ~${res.recommendedCheckIntervalDays}d")
+                                            Text(stringResource(R.string.btn_update_cadence, res.recommendedCheckIntervalDays))
                                         }
                                     }
                                 }
@@ -970,8 +976,8 @@ fun PlantDoctorScreen(
         if (pastDiagnoses.isNotEmpty()) {
             item {
                 BotanicalSectionHeader(
-                    title = "Saved Clinic History",
-                    subtitle = "Stored locally on your device"
+                    title = stringResource(R.string.doctor_history_title),
+                    subtitle = stringResource(R.string.doctor_history_sub)
                 )
             }
             items(pastDiagnoses, key = { it.id }) { item ->
@@ -998,9 +1004,9 @@ private fun TriageProgressStepper(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        StepPill(number = "1", label = "Photos", done = photoReady, active = !photoReady, modifier = Modifier.weight(1f))
-        StepPill(number = "2", label = "Context", done = diagnosisDone || contextReady, active = photoReady && !contextReady && !diagnosisDone, modifier = Modifier.weight(1f))
-        StepPill(number = "3", label = "Plan", done = diagnosisDone, active = photoReady && !diagnosisDone && contextReady, modifier = Modifier.weight(1f))
+        StepPill(number = "1", label = stringResource(R.string.step_photos), done = photoReady, active = !photoReady, modifier = Modifier.weight(1f))
+        StepPill(number = "2", label = stringResource(R.string.step_context), done = diagnosisDone || contextReady, active = photoReady && !contextReady && !diagnosisDone, modifier = Modifier.weight(1f))
+        StepPill(number = "3", label = stringResource(R.string.step_plan), done = diagnosisDone, active = photoReady && !diagnosisDone && contextReady, modifier = Modifier.weight(1f))
     }
 }
 
@@ -1083,7 +1089,7 @@ private fun BotanicalScanningCard() {
     LaunchedEffect(Unit) {
         while (true) {
             delay(2100)
-            phaseIndex = (phaseIndex + 1) % ANALYZING_PHASES.size
+            phaseIndex = (phaseIndex + 1) % ANALYZING_PHASE_RES.size
         }
     }
 
@@ -1130,23 +1136,23 @@ private fun BotanicalScanningCard() {
                 }
                 Icon(
                     imageVector = Icons.Filled.Eco,
-                    contentDescription = "Analyzing plant",
+                    contentDescription = stringResource(R.string.scanning_title),
                     tint = primaryColor,
                     modifier = Modifier.size(32.dp)
                 )
             }
             Text(
-                text = "Botanical Triage in Progress",
+                text = stringResource(R.string.scanning_title),
                 style = MaterialTheme.typography.titleLarge,
                 color = MaterialTheme.colorScheme.onSurface
             )
             AnimatedContent(
-                targetState = ANALYZING_PHASES[phaseIndex],
+                targetState = ANALYZING_PHASE_RES[phaseIndex],
                 transitionSpec = { fadeIn(tween(260)) togetherWith fadeOut(tween(200)) },
                 label = "analyzing_phase_text"
-            ) { phaseText ->
+            ) { phaseRes ->
                 Text(
-                    text = phaseText,
+                    text = stringResource(phaseRes),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -1211,7 +1217,7 @@ private fun PhotoCaptureSlot(
                         ) {
                             Icon(
                                 Icons.Filled.Close,
-                                contentDescription = "Remove photo",
+                                contentDescription = stringResource(R.string.action_remove),
                                 modifier = Modifier.size(16.dp)
                             )
                         }
@@ -1254,7 +1260,7 @@ private fun PhotoCaptureSlot(
                         .heightIn(min = 48.dp)
                         .testTag("${testTagPrefix}_camera_button")
                 ) {
-                    Icon(Icons.Filled.CameraAlt, contentDescription = "Take photo", modifier = Modifier.size(16.dp))
+                    Icon(Icons.Filled.CameraAlt, contentDescription = stringResource(R.string.action_camera), modifier = Modifier.size(16.dp))
                 }
                 OutlinedButton(
                     onClick = onGallery,
@@ -1265,7 +1271,7 @@ private fun PhotoCaptureSlot(
                         .heightIn(min = 48.dp)
                         .testTag("${testTagPrefix}_picker_button")
                 ) {
-                    Icon(Icons.Filled.PhotoLibrary, contentDescription = "Pick photo", modifier = Modifier.size(16.dp))
+                    Icon(Icons.Filled.PhotoLibrary, contentDescription = stringResource(R.string.action_gallery), modifier = Modifier.size(16.dp))
                 }
             }
         }
@@ -1301,7 +1307,7 @@ private fun CareCoachChatCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "Ask Follow-Up Care Coach",
+                    text = stringResource(R.string.coach_title),
                     style = MaterialTheme.typography.titleLarge
                 )
                 if (isListening) {
@@ -1311,7 +1317,7 @@ private fun CareCoachChatCard(
                     ) {
                         VoiceEqualizerBars(barColor = MaterialTheme.colorScheme.primary)
                         Text(
-                            text = "Listening…",
+                            text = stringResource(R.string.voice_listening),
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.primary
                         )
@@ -1323,7 +1329,8 @@ private fun CareCoachChatCard(
                     modifier = Modifier.horizontalScroll(rememberScrollState()),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    COACH_QUICK_PROMPTS.forEach { prompt ->
+                    COACH_QUICK_PROMPT_RES.forEach { resId ->
+                        val prompt = stringResource(resId)
                         FilterChip(
                             selected = false,
                             onClick = { onSend(prompt) },
@@ -1348,13 +1355,13 @@ private fun CareCoachChatCard(
                             Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                 if (!msg.isUser && msg.isOfflineReply) {
                                     Text(
-                                        text = "OFFLINE COACH · 0 CREDITS",
+                                        text = stringResource(R.string.coach_offline_tag),
                                         style = MaterialTheme.typography.labelSmall,
                                         color = MaterialTheme.colorScheme.secondary
                                     )
                                 }
                                 Text(
-                                    text = if (msg.text.isBlank() && msg.isStreaming) "Thinking…" else msg.text,
+                                    text = if (msg.text.isBlank() && msg.isStreaming) stringResource(R.string.coach_thinking) else msg.text,
                                     style = MaterialTheme.typography.bodyMedium
                                 )
                                 if (!msg.isUser && !msg.isStreaming && msg.text.isNotBlank()) {
@@ -1364,7 +1371,7 @@ private fun CareCoachChatCard(
                                     ) {
                                         Icon(
                                             imageVector = if (isSpeaking) Icons.Filled.Stop else Icons.AutoMirrored.Filled.VolumeUp,
-                                            contentDescription = if (isSpeaking) "Stop reading" else "Read reply aloud",
+                                            contentDescription = if (isSpeaking) stringResource(R.string.action_stop) else stringResource(R.string.action_speak),
                                             tint = MaterialTheme.colorScheme.primary,
                                             modifier = Modifier.size(20.dp)
                                         )
@@ -1392,7 +1399,7 @@ private fun CareCoachChatCard(
                 OutlinedTextField(
                     value = questionInput,
                     onValueChange = onQuestionChange,
-                    placeholder = { Text("Ask or tap mic…") },
+                    placeholder = { Text(stringResource(R.string.coach_input_hint)) },
                     singleLine = true,
                     shape = RoundedCornerShape(14.dp),
                     modifier = Modifier.weight(1f).testTag("coach_question_input")
@@ -1404,7 +1411,7 @@ private fun CareCoachChatCard(
                 ) {
                     Icon(
                         imageVector = if (isListening) Icons.Filled.Stop else Icons.Filled.Mic,
-                        contentDescription = if (isListening) "Stop voice input" else "Ask by voice",
+                        contentDescription = if (isListening) stringResource(R.string.action_stop) else stringResource(R.string.action_speak),
                         tint = if (isListening) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary
                     )
                 }
@@ -1418,7 +1425,7 @@ private fun CareCoachChatCard(
                     } else {
                         Icon(
                             Icons.AutoMirrored.Filled.Send,
-                            contentDescription = "Send question",
+                            contentDescription = stringResource(R.string.coach_title),
                             tint = MaterialTheme.colorScheme.primary
                         )
                     }
@@ -1474,7 +1481,7 @@ private fun PastDiagnosisCard(
                 ) {
                     Icon(
                         Icons.Filled.DeleteOutline,
-                        contentDescription = "Delete saved diagnosis",
+                        contentDescription = stringResource(R.string.action_remove),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }

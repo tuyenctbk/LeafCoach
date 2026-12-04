@@ -34,6 +34,7 @@ import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
 import androidx.glance.unit.ColorProvider
 import com.example.MainActivity
+import com.example.R
 import com.example.data.CareScheduleEngine
 import com.example.data.PlantRepository
 import com.example.data.local.LeafCoachDatabase
@@ -73,6 +74,7 @@ class LeafCoachWidget : GlanceAppWidget() {
 
         provideContent {
             LeafCoachWidgetContent(
+                context = context,
                 totalPlants = allPlants.size,
                 duePlants = duePlants,
                 nextUpcoming = nextUpcoming,
@@ -92,6 +94,7 @@ class LeafCoachWidget : GlanceAppWidget() {
 
 @Composable
 private fun LeafCoachWidgetContent(
+    context: Context,
     totalPlants: Int,
     duePlants: List<PlantEntity>,
     nextUpcoming: PlantEntity?,
@@ -113,7 +116,7 @@ private fun LeafCoachWidgetContent(
         ) {
             Column(modifier = GlanceModifier.defaultWeight()) {
                 Text(
-                    text = "LeafCoach",
+                    text = context.getString(R.string.app_name),
                     style = TextStyle(
                         color = ColorProvider(WidgetTextLight),
                         fontSize = 15.sp,
@@ -122,9 +125,9 @@ private fun LeafCoachWidgetContent(
                 )
                 Text(
                     text = when {
-                        totalPlants == 0 -> "Add your first plant"
-                        duePlants.isEmpty() -> "All $totalPlants plants hydrated"
-                        else -> "${duePlants.size} soil check${if (duePlants.size == 1) "" else "s"} ready"
+                        totalPlants == 0 -> context.getString(R.string.widget_empty_sub)
+                        duePlants.isEmpty() -> context.getString(R.string.hero_hydrated_desc, totalPlants)
+                        else -> context.getString(R.string.subtitle_checks_due, duePlants.size)
                     },
                     style = TextStyle(
                         color = ColorProvider(if (duePlants.isEmpty()) WidgetAccentMint else WidgetAccentGold),
@@ -141,7 +144,8 @@ private fun LeafCoachWidgetContent(
                     .clickable(actionStartActivity<MainActivity>())
             ) {
                 Text(
-                    text = if (duePlants.isEmpty()) "Open" else "${duePlants.size} Due",
+                    text = if (duePlants.isEmpty()) context.getString(R.string.widget_open)
+                    else context.getString(R.string.widget_due_count, duePlants.size),
                     style = TextStyle(
                         color = ColorProvider(if (duePlants.isEmpty()) WidgetAccentMint else WidgetAccentGold),
                         fontSize = 11.sp,
@@ -166,7 +170,7 @@ private fun LeafCoachWidgetContent(
             ) {
                 Column {
                     Text(
-                        text = "Your windowsill awaits",
+                        text = context.getString(R.string.empty_garden_title),
                         style = TextStyle(
                             color = ColorProvider(WidgetTextLight),
                             fontSize = 13.sp,
@@ -175,7 +179,7 @@ private fun LeafCoachWidgetContent(
                     )
                     Spacer(modifier = GlanceModifier.height(2.dp))
                     Text(
-                        text = "Tap to add a plant for 1-tap moisture check-ins.",
+                        text = context.getString(R.string.widget_empty_hint),
                         style = TextStyle(
                             color = ColorProvider(WidgetTextMuted),
                             fontSize = 11.sp
@@ -196,7 +200,7 @@ private fun LeafCoachWidgetContent(
             ) {
                 Column {
                     Text(
-                        text = "All caught up today!",
+                        text = context.getString(R.string.caught_up_title),
                         style = TextStyle(
                             color = ColorProvider(WidgetAccentMint),
                             fontSize = 13.sp,
@@ -205,9 +209,9 @@ private fun LeafCoachWidgetContent(
                     )
                     Spacer(modifier = GlanceModifier.height(2.dp))
                     val nextLine = if (nextUpcoming != null) {
-                        "Next: ${nextUpcoming.name} (${CareScheduleEngine.formatCheckStatus(nextUpcoming.nextCheckAt, nowMillis)})"
+                        "${nextUpcoming.name} · ${CareScheduleEngine.formatCheckStatus(nextUpcoming.nextCheckAt, nowMillis)}"
                     } else {
-                        "No overdue soil checks."
+                        context.getString(R.string.widget_caught_up_sub)
                     }
                     Text(
                         text = nextLine,
@@ -223,12 +227,12 @@ private fun LeafCoachWidgetContent(
             Column(modifier = GlanceModifier.fillMaxWidth().defaultWeight()) {
                 duePlants.take(2).forEachIndexed { idx, plant ->
                     if (idx > 0) Spacer(modifier = GlanceModifier.height(7.dp))
-                    WidgetPlantActionRow(plant = plant, nowMillis = nowMillis)
+                    WidgetPlantActionRow(context = context, plant = plant, nowMillis = nowMillis)
                 }
                 if (duePlants.size > 2) {
                     Spacer(modifier = GlanceModifier.height(6.dp))
                     Text(
-                        text = "+${duePlants.size - 2} more in LeafCoach",
+                        text = context.getString(R.string.widget_more, duePlants.size - 2),
                         style = TextStyle(
                             color = ColorProvider(WidgetTextMuted),
                             fontSize = 10.sp
@@ -243,6 +247,7 @@ private fun LeafCoachWidgetContent(
 
 @Composable
 private fun WidgetPlantActionRow(
+    context: Context,
     plant: PlantEntity,
     nowMillis: Long
 ) {
@@ -290,7 +295,7 @@ private fun WidgetPlantActionRow(
                 )
         ) {
             Text(
-                text = "Watered",
+                text = context.getString(R.string.action_watered),
                 style = TextStyle(
                     color = ColorProvider(WidgetTextLight),
                     fontSize = 11.sp,
@@ -311,7 +316,7 @@ private fun WidgetPlantActionRow(
                 )
         ) {
             Text(
-                text = "Damp",
+                text = context.getString(R.string.action_damp_short),
                 style = TextStyle(
                     color = ColorProvider(WidgetAccentMint),
                     fontSize = 11.sp,

@@ -52,14 +52,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import com.example.R
 import com.example.analytics.DonationConfig
 import com.example.analytics.PromptUserAction
 import com.example.analytics.QrCodeGenerator
@@ -131,13 +132,13 @@ fun DonationDialog(
                     }
                     Spacer(Modifier.height(10.dp))
                     Text(
-                        text = if (isActiveSupporter) "Thank You, Supporter!" else "Support LeafCoach",
+                        text = if (isActiveSupporter) stringResource(R.string.donate_thanks) else stringResource(R.string.donate_title),
                         style = MaterialTheme.typography.headlineSmall,
                         textAlign = TextAlign.Center
                     )
                     Spacer(Modifier.height(4.dp))
                     Text(
-                        text = "100% offline-first & ad-free. Voluntary tips keep indie botanical care tools growing without trackers or subscriptions.",
+                        text = stringResource(R.string.donate_desc),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         textAlign = TextAlign.Center
@@ -164,7 +165,7 @@ fun DonationDialog(
                             )
                             Spacer(Modifier.width(6.dp))
                             Text(
-                                text = "PayPal & Live QR Code",
+                                text = stringResource(R.string.donate_paypal_title),
                                 style = MaterialTheme.typography.titleMedium
                             )
                         }
@@ -187,7 +188,7 @@ fun DonationDialog(
                             FilterChip(
                                 selected = selectedPreset == null,
                                 onClick = { selectedPreset = null },
-                                label = { Text("Any Amount") },
+                                label = { Text(stringResource(R.string.donate_any_amount)) },
                                 modifier = Modifier.testTag("paypal_preset_custom")
                             )
                         }
@@ -200,8 +201,8 @@ fun DonationDialog(
                                         customAmountText = input
                                     }
                                 },
-                                label = { Text("Optional USD Amount") },
-                                placeholder = { Text("Leave blank for any amount") },
+                                label = { Text(stringResource(R.string.donate_custom_label)) },
+                                placeholder = { Text(stringResource(R.string.donate_custom_hint)) },
                                 prefix = { Text("$") },
                                 singleLine = true,
                                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
@@ -250,8 +251,11 @@ fun DonationDialog(
                             Icon(Icons.Filled.OpenInNew, contentDescription = null, modifier = Modifier.size(17.dp))
                             Spacer(Modifier.width(6.dp))
                             Text(
-                                if (resolvedAmountUsd != null) "Open PayPal ($$resolvedAmountUsd)"
-                                else "Open PayPal (Any Amount)"
+                                if (resolvedAmountUsd != null) {
+                                    stringResource(R.string.donate_open_amount, resolvedAmountUsd)
+                                } else {
+                                    stringResource(R.string.donate_open_any)
+                                }
                             )
                         }
 
@@ -260,14 +264,14 @@ fun DonationDialog(
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             OutlinedButton(
-                                onClick = { onCopyLink("PayPal link", paypalUrl) },
+                                onClick = { onCopyLink("PayPal", paypalUrl) },
                                 shape = RoundedCornerShape(12.dp),
                                 contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
                                 modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("paypal_copy_button")
                             ) {
                                 Icon(Icons.Filled.ContentCopy, contentDescription = null, modifier = Modifier.size(16.dp))
                                 Spacer(Modifier.width(5.dp))
-                                Text("Copy Link", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                Text(stringResource(R.string.action_copy_link), maxLines = 1, overflow = TextOverflow.Ellipsis)
                             }
                             OutlinedButton(
                                 onClick = { onShareLink(paypalUrl) },
@@ -277,7 +281,7 @@ fun DonationDialog(
                             ) {
                                 Icon(Icons.Filled.Share, contentDescription = null, modifier = Modifier.size(16.dp))
                                 Spacer(Modifier.width(5.dp))
-                                Text("Share", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                Text(stringResource(R.string.action_share), maxLines = 1, overflow = TextOverflow.Ellipsis)
                             }
                         }
                     }
@@ -302,10 +306,10 @@ fun DonationDialog(
                                 modifier = Modifier.size(20.dp)
                             )
                             Spacer(Modifier.width(6.dp))
-                            Text("Ko-fi Tip Jar", style = MaterialTheme.typography.titleMedium)
+                            Text(stringResource(R.string.donate_kofi_title), style = MaterialTheme.typography.titleMedium)
                         }
                         Text(
-                            text = "Quick indie tip via Ko-fi browser checkout — copies link automatically if no browser is installed.",
+                            text = stringResource(R.string.donate_kofi_desc),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -320,15 +324,19 @@ fun DonationDialog(
                             ) {
                                 Icon(Icons.Filled.OpenInNew, contentDescription = null, modifier = Modifier.size(16.dp))
                                 Spacer(Modifier.width(5.dp))
-                                Text("Support on Ko-fi", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                Text(stringResource(R.string.donate_open_kofi), maxLines = 1, overflow = TextOverflow.Ellipsis)
                             }
                             OutlinedButton(
-                                onClick = { onCopyLink("Ko-fi link", kofiUrl) },
+                                onClick = { onCopyLink("Ko-fi", kofiUrl) },
                                 shape = RoundedCornerShape(12.dp),
                                 contentPadding = PaddingValues(horizontal = 12.dp),
                                 modifier = Modifier.heightIn(min = 48.dp).testTag("kofi_copy_button")
                             ) {
-                                Icon(Icons.Filled.ContentCopy, contentDescription = "Copy Ko-fi link", modifier = Modifier.size(16.dp))
+                                Icon(
+                                    Icons.Filled.ContentCopy,
+                                    contentDescription = stringResource(R.string.action_copy_link),
+                                    modifier = Modifier.size(16.dp)
+                                )
                             }
                         }
                     }
@@ -350,7 +358,7 @@ fun DonationDialog(
                             Icon(Icons.Filled.CheckCircle, contentDescription = null, tint = StatusThriving)
                             Spacer(Modifier.width(8.dp))
                             Text(
-                                text = "Active Supporter badge enabled — all donation banners & prompts are permanently off.",
+                                text = stringResource(R.string.donate_active_msg),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = StatusThriving
                             )
@@ -361,7 +369,7 @@ fun DonationDialog(
                         shape = RoundedCornerShape(14.dp),
                         modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
                     ) {
-                        Text("Close")
+                        Text(stringResource(R.string.action_close))
                     }
                 } else {
                     OutlinedButton(
@@ -374,7 +382,7 @@ fun DonationDialog(
                     ) {
                         Icon(Icons.Filled.Favorite, contentDescription = null, modifier = Modifier.size(16.dp), tint = StatusThriving)
                         Spacer(Modifier.width(6.dp))
-                        Text("I Supported — Activate Badge")
+                        Text(stringResource(R.string.donate_activate_btn))
                     }
 
                     Row(
@@ -385,13 +393,13 @@ fun DonationDialog(
                             onClick = { onDismissAction(PromptUserAction.SNOOZED) },
                             modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("donate_not_now_button")
                         ) {
-                            Text("Not now")
+                            Text(stringResource(R.string.action_not_now))
                         }
                         TextButton(
                             onClick = { onDismissAction(PromptUserAction.OPT_OUT) },
                             modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("donate_opt_out_button")
                         ) {
-                            Text("Don't ask again")
+                            Text(stringResource(R.string.action_dont_ask_again))
                         }
                     }
                 }

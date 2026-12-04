@@ -56,11 +56,13 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
+import com.example.R
 import com.example.data.BotanicalSpecies
 import com.example.data.PetSafetyLevel
 import com.example.data.local.HealthStatus
@@ -210,7 +212,7 @@ fun CheckBackActionBar(
             )
             Spacer(Modifier.width(8.dp))
             Text(
-                text = "Soil Dry — Watered Today",
+                text = stringResource(R.string.action_watered_today),
                 style = MaterialTheme.typography.labelLarge
             )
         }
@@ -241,7 +243,7 @@ fun CheckBackActionBar(
                 )
                 Spacer(Modifier.width(5.dp))
                 Text(
-                    text = "Still Damp (+3d)",
+                    text = stringResource(R.string.action_still_damp),
                     style = MaterialTheme.typography.labelMedium,
                     color = WaterBlueAccent,
                     maxLines = 1,
@@ -271,7 +273,7 @@ fun CheckBackActionBar(
                 )
                 Spacer(Modifier.width(5.dp))
                 Text(
-                    text = "Dry Early (-2d)",
+                    text = stringResource(R.string.action_dry_early),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.secondary,
                     maxLines = 1,
@@ -328,7 +330,7 @@ fun PetSafetyCard(
                 )
                 Spacer(Modifier.width(8.dp))
                 Text(
-                    text = "ASPCA Verified Pet Safety · ${level.label}",
+                    text = stringResource(R.string.pet_card_title, level.label),
                     style = MaterialTheme.typography.titleSmall,
                     color = accentColor
                 )
@@ -342,7 +344,7 @@ fun PetSafetyCard(
                 )
                 Spacer(Modifier.height(2.dp))
                 Text(
-                    text = "Compound: ${species.toxicCompound}",
+                    text = stringResource(R.string.pet_compound, species.toxicCompound),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -353,7 +355,7 @@ fun PetSafetyCard(
                 )
             } else {
                 Text(
-                    text = "\"$suspectedName\" was not matched in the verified offline ASPCA table. Treat as potentially toxic to cats and dogs until confirmed with a veterinarian.",
+                    text = stringResource(R.string.pet_unmatched, suspectedName),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -479,12 +481,13 @@ fun HydrationCycleProgressBar(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
-                text = "Moisture Cycle Progress",
+                text = stringResource(R.string.moisture_cycle),
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             Text(
-                text = if (isOverdue) "Ready to check soil" else "${(rawFraction * 100).toInt()}% elapsed",
+                text = if (isOverdue) stringResource(R.string.ready_to_check)
+                else stringResource(R.string.pct_elapsed, (rawFraction * 100).toInt()),
                 style = MaterialTheme.typography.labelSmall,
                 color = barColor
             )

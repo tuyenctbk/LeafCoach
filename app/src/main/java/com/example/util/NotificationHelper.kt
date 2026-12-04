@@ -30,10 +30,10 @@ object NotificationHelper {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val channel = NotificationChannel(
                 CHANNEL_ID,
-                CHANNEL_NAME,
+                context.getString(R.string.notif_channel_name),
                 NotificationManager.IMPORTANCE_DEFAULT
             ).apply {
-                description = "Gentle soil moisture check-back reminders based on each plant's watering schedule"
+                description = context.getString(R.string.notif_channel_desc)
             }
             val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
             manager.createNotificationChannel(channel)
@@ -74,8 +74,13 @@ object NotificationHelper {
         ensureChannel(context)
 
         val statusLabel = CareScheduleEngine.formatCheckStatus(plant.nextCheckAt)
-        val title = "Time to check ${plant.name}"
-        val body = "$statusLabel · ${plant.roomLocation} (every ${plant.computedIntervalDays}d). Feel the top 2 inches of soil before watering."
+        val title = context.getString(R.string.notif_plant_title, plant.name)
+        val body = context.getString(
+            R.string.notif_plant_body,
+            statusLabel,
+            plant.roomLocation,
+            plant.computedIntervalDays
+        )
 
         val openIntent = Intent(context, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
@@ -119,8 +124,8 @@ object NotificationHelper {
             .setCategory(NotificationCompat.CATEGORY_REMINDER)
             .setGroup(GROUP_KEY_PLANT_CHECKS)
             .setAutoCancel(true)
-            .addAction(0, "Watered", wateredPendingIntent)
-            .addAction(0, "Still Damp (+2d)", dampPendingIntent)
+            .addAction(0, context.getString(R.string.action_watered), wateredPendingIntent)
+            .addAction(0, context.getString(R.string.action_still_damp_2d), dampPendingIntent)
             .build()
 
         return try {
@@ -139,8 +144,8 @@ object NotificationHelper {
                 )
                 val summary = NotificationCompat.Builder(context, CHANNEL_ID)
                     .setSmallIcon(R.drawable.ic_launcher_foreground)
-                    .setContentTitle("$totalDueCount plants due for a soil check")
-                    .setContentText("Tap to open your Today care queue")
+                    .setContentTitle(context.getString(R.string.notif_summary_many_title, totalDueCount))
+                    .setContentText(context.getString(R.string.notif_summary_many_body))
                     .setContentIntent(summaryPendingIntent)
                     .setGroup(GROUP_KEY_PLANT_CHECKS)
                     .setGroupSummary(true)
@@ -159,16 +164,20 @@ object NotificationHelper {
         ensureChannel(context)
 
         val title = if (duePlantNames.isEmpty()) {
-            "All plants are hydrated"
+            context.getString(R.string.notif_all_hydrated_title)
         } else {
-            "Check soil on ${duePlantNames.size} plant${if (duePlantNames.size == 1) "" else "s"}"
+            context.getString(R.string.notif_check_count_title, duePlantNames.size)
         }
         val body = if (duePlantNames.isEmpty()) {
-            "No moisture checks due right now. Your greenhouse is looking healthy!"
+            context.getString(R.string.notif_all_hydrated_body)
         } else {
             val preview = duePlantNames.take(3).joinToString(", ")
-            val overflow = if (duePlantNames.size > 3) " +${duePlantNames.size - 3} more" else ""
-            "Touch the top 2 inches of soil for $preview$overflow before watering."
+            val overflow = if (duePlantNames.size > 3) {
+                " " + context.getString(R.string.notif_more_suffix, duePlantNames.size - 3)
+            } else {
+                ""
+            }
+            context.getString(R.string.notif_check_count_body, preview + overflow)
         }
 
         val intent = Intent(context, MainActivity::class.java).apply {

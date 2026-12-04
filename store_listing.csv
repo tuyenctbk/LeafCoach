@@ -1,0 +1,161 @@
+locale,language_name,app_name,short_description,full_description
+en-US,"English (US)","LeafCoach: Plant Care & Light","Offline plant doctor, camera light meter & adaptive watering schedules.","LeafCoach is an offline-first houseplant care coach designed to prevent root rot and simplify daily plant care without accounts or ads.
+
+Key features:
+- Adaptive Watering & Soil Check-Ins: Calculates watering intervals from pot material, size, drainage holes, soil mix, room microclimate, and season. Adjusts dynamically when soil is still damp or dries early.
+- Camera Ambient Light Meter: Measure real-time light intensity in Lux using your device camera or light sensor, and check suitability for common indoor plant species.
+- Context-First Plant Doctor: Pair leaf photos with soil and pot clues for a structured 7-day recovery plan, Day-7 photo comparison, and follow-up care chat, plus an offline rule-based triage option.
+- Smart Watering Reminders & Home Widget: Receive per-plant or daily check-in notifications synced to your calculated schedules, and log care with a 1-tap home screen widget.
+- Pet Safety & Greenhouse Tools: Browse an offline ASPCA pet toxicity directory, link passive NFC pot tags, track room microclimates, and export or restore local JSON backups."
+es-ES,"Español","LeafCoach: Plantas y Luz","Doctor de plantas sin conexión, luxómetro con cámara y riego adaptable.","LeafCoach es un asistente sin conexión para el cuidado de plantas de interior, diseñado para evitar la pudrición de raíces sin cuentas ni anuncios.
+
+Funciones principales:
+- Riego adaptable y control de sustrato: Calcula cada ciclo según material y tamaño de la maceta, drenaje, sustrato, microclima y estación. Se ajusta si la tierra sigue húmeda o se seca antes.
+- Medidor de luz con cámara: Calcula la intensidad luminosa en lux en tiempo real con la cámara o el sensor y comprueba si el lugar es adecuado para cada especie.
+- Doctor de plantas con contexto: Combina fotos de hojas con datos del sustrato para obtener un plan de recuperación de 7 días, comparativa al día 7 y opción de análisis sin conexión.
+- Recordatorios y widget de inicio: Recibe avisos por planta o resumen diario según tu calendario y registra controles en un toque desde el widget.
+- Seguridad animal y herramientas: Consulta la tabla ASPCA sin conexión, vincula etiquetas NFC en macetas, gestiona microclimas y crea copias JSON locales."
+fr-FR,"Français","LeafCoach : Plantes & Lumière","Docteur végétal hors ligne, luxmètre caméra et arrosage adaptatif.","LeafCoach est un compagnon hors ligne pour vos plantes d'intérieur, conçu pour éviter l'excès d'eau sans compte ni publicité.
+
+Fonctionnalités clés :
+- Contrôles d'humidité adaptatifs : Calcule le rythme selon le matériau et la taille du pot, le drainage, le substrat, la pièce et la saison, et s'ajuste selon l'état réel du terreau.
+- Luxmètre ambiant par caméra : Mesurez la luminosité en lux en direct avec l'appareil photo ou le capteur et vérifiez la compatibilité avec votre espèce.
+- Docteur plantes contextuel : Associez photo de feuille et indices du sol pour recevoir un plan de soin sur 7 jours, un suivi au jour 7 et un triage hors ligne.
+- Rappels d'arrosage et widget : Recevez des alertes par plante ou un résumé quotidien et validez vos contrôles en un geste depuis l'écran d'accueil.
+- Sécurité animaux et outils : Consultez la table ASPCA hors ligne, liez des tags NFC sur vos pots, suivez les microclimats et sauvegardez vos données en JSON local."
+de-DE,"Deutsch","LeafCoach: Pflanzen & Licht","Offline-Pflanzendoktor, Kamera-Lichtmesser & smarte Gießpläne.","LeafCoach ist dein Offline-Begleiter für Zimmerpflanzen, der Wurzelfäule vorbeugt – ganz ohne Konto und ohne Werbung.
+
+Wichtige Funktionen:
+- Adaptive Bodenkontrollen: Berechnet Gießintervalle anhand von Topfmaterial, Größe, Drainage, Substrat, Raumklima und Jahreszeit und passt sie bei feuchter oder trockener Erde an.
+- Kamera-Lichtmesser: Misst die Lichtstärke in Lux per Kamera oder Sensor in Echtzeit und prüft, ob der Standort zu deiner Pflanzenart passt.
+- Kontextbasierter Pflanzendoktor: Kombiniere Blattfotos mit Boden- und Topfhinweisen für einen 7-Tage-Erholungsplan, Tag-7-Vergleich und eine Offline-Regelprüfung.
+- Gießerinnerungen & Startbildschirm-Widget: Erhalte Benachrichtigungen passend zum Plan jeder Pflanze und hake Kontrollen per Tipp im Widget ab.
+- Haustiersicherheit & Gewächshaus-Tools: Offline-ASPCA-Giftigkeitstabelle, NFC-Topf-Tags, Raum-Mikroklimata sowie lokale JSON-Sicherung und Wiederherstellung."
+it-IT,"Italiano","LeafCoach: Piante e Luce","Dottore piante offline, luxmetro fotocamera e irrigazione adattiva.","LeafCoach è un assistente offline per la cura delle piante da interno, pensato per prevenire il marciume radicale senza account né pubblicità.
+
+Funzionalità principali:
+- Controlli umidità adattivi: Calcola gli intervalli in base a materiale e misura del vaso, drenaggio, terriccio, microclima e stagione, regolandosi in base allo stato del suolo.
+- Esposimetro luce con fotocamera: Misura i lux in tempo reale con la fotocamera o il sensore di luce e verifica se la posizione è adatta alla tua specie.
+- Dottore delle piante con contesto: Unisci foto delle foglie e dettagli del terriccio per un piano di recupero di 7 giorni, confronto al giorno 7 e analisi offline.
+- Promemoria e widget home: Ricevi notifiche sincronizzate con il calendario di ogni pianta e registra i controlli con un tocco dalla schermata home.
+- Sicurezza animali e strumenti: Tabella ASPCA offline, tag NFC sui vasi, microclimi delle stanze e backup locali in formato JSON."
+pt-BR,"Português (BR)","LeafCoach: Plantas e Luz","Doutor de plantas offline, luxímetro na câmera e rega adaptável.","LeafCoach é um guia offline de cuidados para plantas de interior, feito para evitar podridão de raízes sem contas e sem anúncios.
+
+Recursos principais:
+- Rega adaptável por umidade: Calcula intervalos conforme material e tamanho do vaso, drenagem, substrato, microclima do ambiente e estação, ajustando quando o solo segue úmido.
+- Medidor de luz pela câmera: Mede a luminosidade em lux em tempo real usando a câmera ou sensor e indica se o local atende à espécie escolhida.
+- Doutor de plantas com contexto: Combine fotos das folhas com pistas do solo para gerar um plano de recuperação de 7 dias, comparação no dia 7 e triagem offline.
+- Lembretes de rega e widget: Receba avisos por planta ou resumo diário alinhados ao seu cronograma e registre cuidados com um toque na tela inicial.
+- Segurança pet e ferramentas: Tabela de toxicidade ASPCA offline, etiquetas NFC para vasos, microclimas dos cômodos e backup local em JSON."
+ru-RU,"Русский","LeafCoach: Уход за растениями","Офлайн-доктор растений, люксметр камеры и умный график полива.","LeafCoach — офлайн-помощник по уходу за комнатными растениями без регистрации и рекламы, помогающий избежать залива и гниения корней.
+
+Основные возможности:
+- Адаптивные проверки почвы: Расчет интервала полива с учетом материала и размера горшка, дренажа, грунта, микроклимата комнаты и сезона.
+- Люксметр через камеру: Измеряйте освещенность в люксах в реальном времени через камеру или датчик света и проверяйте, подходит ли место выбранному виду.
+- Контекстный доктор растений: Сочетайте фото листьев с состоянием почвы для 7-дневного плана восстановления, сравнения на 7-й день и офлайн-диагностики.
+- Напоминания и виджет: Получайте уведомления по графику каждого растения и отмечайте проверки в одно касание на главном экране.
+- Безопасность питомцев и инструменты: Офлайн-справочник ASPCA, NFC-метки на горшках, учет микроклимата комнат и локальное резервное копирование в JSON."
+ja-JP,"日本語","LeafCoach：植物ケア・照度計","オフライン植物診断、カメラ照度計、環境に応じた水やり管理。","LeafCoachは、アカウント不要・広告なしで室内植物の根腐れを防ぎ、毎日の手入れをシンプルにするオフライン重視の植物ケアアプリです。
+
+主な機能：
+・環境に応じた水やり管理：鉢の素材やサイズ、排水穴、用土、部屋の微気候、季節からチェック間隔を算出し、土の乾き具合に合わせて柔軟に調整します。
+・カメラ照度計と適性チェック：カメラや照度センサーで明るさ（Lux）を計測し、その場所が対象の植物に適しているかを判定します。
+・文脈重視のプラントドクター：葉の写真と土・鉢の情報を組み合わせ、7日間の回復プラン、7日目の比較、オフライン診断を提供します。
+・スケジュール通知とウィジェット：植物ごとの予定に合わせたリマインダーや、ホーム画面から1タップで記録できるウィジェットに対応。
+・ペット安全表とツール：オフラインASPCA毒性一覧、鉢用NFCタグ連携、部屋別微気候管理、ローカルJSONバックアップ機能を搭載。"
+ko-KR,"한국어","LeafCoach: 식물 관리·조도계","오프라인 식물 진단, 카메라 조도계, 맞춤형 물주기 알림.","LeafCoach는 계정이나 광고 없이 실내 식물의 과습과 뿌리 썩음을 예방하도록 돕는 오프라인 중심 식물 관리 동반자입니다.
+
+주요 기능:
+- 맞춤형 토양 점검: 화분 재질과 크기, 배수구, 흙 배합, 실내 미기후, 계절을 반영해 물주기 간격을 계산하고 흙 상태에 따라 자동으로 조절합니다.
+- 카메라 조도계 및 적합성 확인: 카메라나 조도 센서로 실시간 Lux 밝기를 측정하고 해당 자리가 원하는 식물에 알맞은지 확인합니다.
+- 맥락 기반 식물 닥터: 잎 사진과 화분·흙 정보를 결합해 7일 회복 계획, 7일 차 비교, 오프라인 규칙 진단을 제공합니다.
+- 물주기 알림 및 홈 위젯: 식물별 일정에 맞춘 점검 알림을 받고 홈 화면 위젯에서 한 번의 탭으로 관리 기록을 남기세요.
+- 반려동물 안전 및 도구: 오프라인 ASPCA 독성 표, 화분 NFC 태그 연결, 공간별 미기후 관리, 로컬 JSON 백업 및 복원을 지원합니다."
+zh-CN,"简体中文","LeafCoach：植物养护与测光","离线植物诊断、相机照度计与自适应浇水提醒。","LeafCoach 是一款离线优先、无需账号且无广告的室内植物养护助手，帮助你科学检查盆土湿度并预防烂根。
+
+核心功能：
+- 自适应土壤检查：结合花盆材质与尺寸、排水孔、配土、房间微气候和季节计算检查周期，并根据盆土干湿反馈动态调整。
+- 相机环境测光仪：通过相机或光线传感器实时测量 Lux 照度，并评估当前位置是否适合特定植物品种。
+- 结合情境的植物医生：将叶片照片与盆土线索结合，生成 7 天恢复方案、第 7 天前后对比，并提供离线规则诊断。
+- 定时提醒与桌面小组件：按每株植物的浇水计划发送通知，并在主屏幕小组件中一键打卡。
+- 宠物安全与工具箱：内置离线 ASPCA 宠物毒性查询、花盆 NFC 标签绑定、房间微气候管理以及本地 JSON 备份恢复。"
+zh-TW,"繁體中文","LeafCoach：植物養護與測光","離線植物診斷、相機照度計與自適應澆水提醒。","LeafCoach 是一款離線優先、免帳號且無廣告的室內植物養護助手，協助你掌握盆土濕度並預防爛根。
+
+核心功能：
+- 自適應土壤檢查：依據花盆材質與尺寸、排水孔、介質、房間微氣候與季節計算週期，並隨盆土乾濕狀態彈性調整。
+- 相機環境測光儀：透過相機或光線感測器即時量測 Lux 照度，評估擺放位置是否適合目標植物品種。
+- 情境式植物醫生：結合葉片照片與盆土資訊，提供 7 天恢復計畫、第 7 天對比檢查，並支援離線規則診斷。
+- 排程提醒與桌面小工具：依各株植物的澆水週期發送通知，並透過主畫面小工具一鍵記錄養護。
+- 寵物安全與工具箱：內建離線 ASPCA 寵物毒性表、花盆 NFC 標籤連結、房間微氣候管理與本地 JSON 備份還原。"
+ar,"العربية","LeafCoach: رعاية النبات والضوء","طبيب نباتات بلا إنترنت، مقياس ضوء بالكاميرا وتنبيهات ري ذكية.","تطبيق LeafCoach هو رفيقك للعناية بالنباتات المنزلية دون اتصال أو حساب أو إعلانات، لمساعدتك على تجنب الإفراط في الري وتعفن الجذور.
+
+أبرز المزايا:
+- فحص تربة متكيف: يحسب مواعيد الري حسب خامة وحجم الأصيص وفتحات التصريف والتربة والمناخ الداخلي والموسم، ويتعدل حسب رطوبة التربة الفعلية.
+- مقياس إضاءة بالكاميرا: يقيس شدة الضوء باللوكس لحظيا عبر الكاميرا أو المستشعر ويوضح مدى ملاءمة المكان لنوع نباتك.
+- طبيب النباتات السياقي: يجمع صور الأوراق مع تفاصيل التربة لتقديم خطة تعاف لمدة 7 أيام ومقارنة في اليوم السابع وخيار تشخيص محلي.
+- تذكيرات الري والويدجت: تنبيهات مجدولة لكل نبتة مع أداة شاشة رئيسية لتسجيل الفحص بلمسة واحدة.
+- سلامة الحيوانات والأدوات: دليل ASPCA للسمية دون إنترنت، ووسوم NFC للأصص، ومناخ الغرف، ونسخ احتياطي محلي بصيغة JSON."
+hi-IN,"हिन्दी","LeafCoach: पौधे की देखभाल","ऑफ़लाइन प्लांट डॉक्टर, कैमरा लाइट मीटर और स्मार्ट पानी रिमाइंडर।","LeafCoach बिना खाते और बिना विज्ञापन वाला ऑफ़लाइन-केंद्रित इनडोर पौधा देखभाल ऐप है, जो अधिक पानी और जड़ सड़न से बचाने में मदद करता है।
+
+मुख्य सुविधाएँ:
+- अनुकूल मिट्टी जांच: गमले की सामग्री, आकार, जल निकासी, मिट्टी मिश्रण, कमरे के माहौल और मौसम के आधार पर सिंचाई अंतराल तय करता है और नमी के अनुसार समायोजित करता है।
+- कैमरा लाइट मीटर: डिवाइस कैमरे या सेंसर से वास्तविक समय में Lux प्रकाश मापें और जानें कि स्थान आपके पौधे के लिए उपयुक्त है या नहीं।
+- संदर्भ-आधारित प्लांट डॉक्टर: पत्तियों की फोटो और मिट्टी के संकेतों से 7-दिवसीय रिकवरी प्लान, दिन-7 तुलना और ऑफ़लाइन नियम जांच प्राप्त करें।
+- रिमाइंडर और होम विजेट: हर पौधे के शेड्यूल से जुड़े नोटिफिकेशन पाएँ और होम स्क्रीन विजेट से एक टैप में देखभाल दर्ज करें।
+- पालतू सुरक्षा और टूल्स: ऑफ़लाइन ASPCA विषाक्तता सूची, NFC पॉट टैग, कमरे का माइक्रोक्लाइमेट और लोकल JSON बैकअप शामिल है।"
+vi,"Tiếng Việt","LeafCoach: Chăm Cây & Đo Sáng","Bác sĩ cây cảnh ngoại tuyến, đo sáng camera và lịch tưới thích ứng.","LeafCoach là trợ lý chăm sóc cây trong nhà ưu tiên ngoại tuyến, không cần tài khoản và không quảng cáo, giúp hạn chế úng rễ hiệu quả.
+
+Tính năng nổi bật:
+- Kiểm tra độ ẩm đất thích ứng: Tính chu kỳ tưới dựa trên chất liệu chậu, kích thước, lỗ thoát nước, giá thể, vi khí hậu phòng và mùa, tự điều chỉnh theo độ ẩm thực tế.
+- Máy đo ánh sáng bằng camera: Đo cường độ sáng theo đơn vị Lux theo thời gian thực qua camera hoặc cảm biến và đánh giá độ phù hợp cho từng loài cây.
+- Bác sĩ cây cảnh theo ngữ cảnh: Kết hợp ảnh lá với thông tin đất trồng để tạo phác đồ phục hồi 7 ngày, so sánh ngày thứ 7 và hỗ trợ chẩn đoán ngoại tuyến.
+- Nhắc lịch tưới và tiện ích màn hình chính: Nhận thông báo theo lịch từng cây và ghi nhận chăm sóc chỉ với một chạm.
+- An toàn thú cưng và công cụ: Tra cứu bảng độc tính ASPCA ngoại tuyến, gắn thẻ NFC cho chậu cây, theo dõi vi khí hậu và sao lưu JSON cục bộ."
+th,"ไทย","LeafCoach: ดูแลต้นไม้ วัดแสง","หมอต้นไม้ออฟไลน์ วัดแสงด้วยกล้อง และตารางรดน้ำแบบปรับตามสภาพจริง","LeafCoach คือผู้ช่วยดูแลไม้ประดับในร่มแบบเน้นออฟไลน์ ไม่ต้องสร้างบัญชีและไม่มีโฆษณา ช่วยลดปัญหารากเน่าจากการรดน้ำเกินความจำเป็น
+
+ฟีเจอร์หลัก:
+- ตรวจความชื้นดินแบบปรับตัวได้: คำนวณรอบตรวจดินจากวัสดุและขนาดกระถาง รูระบายน้ำ ดินปลูก สภาพห้อง และฤดูกาล พร้อมปรับรอบเมื่อดินยังชื้นหรือแห้งเร็ว
+- เครื่องวัดแสงด้วยกล้อง: วัดความเข้มแสงหน่วย Lux แบบเรียลไทม์ผ่านกล้องหรือเซ็นเซอร์ และตรวจสอบความเหมาะสมกับพันธุ์ไม้ที่เลือก
+- หมอต้นไม้แบบวิเคราะห์บริบท: ใช้ภาพใบร่วมกับข้อมูลดินและกระถางเพื่อสร้างแผนฟื้นฟู 7 วัน เปรียบเทียบผลวันที่ 7 และมีโหมดวิเคราะห์ออฟไลน์
+- แจ้งเตือนรดน้ำและวิดเจ็ตหน้าจอหลัก: รับการแจ้งเตือนตามตารางของแต่ละต้น พร้อมบันทึกการดูแลได้ในแตะเดียว
+- ความปลอดภัยสัตว์เลี้ยงและเครื่องมือ: ตารางพิษต่อสัตว์ ASPCA แบบออฟไลน์ แท็ก NFC ติดกระถาง จัดการสภาพห้อง และสำรองข้อมูล JSON ในเครื่อง"
+id,"Bahasa Indonesia","LeafCoach: Rawat Tanaman","Dokter tanaman luring, pengukur cahaya kamera & jadwal siram adaptif.","LeafCoach adalah pendamping perawatan tanaman hias yang bekerja luring tanpa akun dan tanpa iklan untuk membantu mencegah busuk akar.
+
+Fitur utama:
+- Cek kelembapan tanah adaptif: Menghitung jadwal siram berdasarkan bahan dan ukuran pot, lubang drainase, media tanam, iklim mikro ruangan, dan musim, lalu menyesuaikan kondisi tanah.
+- Pengukur cahaya kamera: Ukur intensitas cahaya dalam satuan Lux secara langsung lewat kamera atau sensor cahaya dan cek kecocokan lokasi bagi spesies tanaman.
+- Dokter tanaman berbasis konteks: Gabungkan foto daun dengan kondisi tanah untuk rencana pemulihan 7 hari, perbandingan hari ke-7, serta triase aturan luring.
+- Pengingat siram & widget beranda: Terima notifikasi sesuai jadwal tiap tanaman dan catat perawatan dalam satu ketukan dari layar utama.
+- Keamanan hewan & alat rumah kaca: Tabel toksisitas ASPCA luring, tag NFC pot, iklim mikro ruangan, serta cadangan JSON lokal."
+tr-TR,"Türkçe","LeafCoach: Bitki Bakım ve Işık","Çevrimdışı bitki doktoru, kamera ışık ölçer ve akıllı sulama takvimi.","LeafCoach, hesap ve reklam olmadan kök çürümesini önlemeye yardımcı olan çevrimdışı odaklı ev bitkisi bakım asistanıdır.
+
+Öne çıkan özellikler:
+- Uyarlanabilir nem kontrolleri: Saksı malzemesi, boyutu, drenaj deliği, toprak karışımı, oda mikroiklimi ve mevsime göre sulama aralığını hesaplar ve toprak nemine göre günceller.
+- Kamera ışık ölçer: Cihaz kamerası veya ışık sensörüyle anlık Lux ölçümü yapın ve konumun bitki türünüz için uygun olup olmadığını görün.
+- Bağlam odaklı bitki doktoru: 7 günlük iyileşme planı, 7. gün karşılaştırması ve çevrimdışı kural teşhisi için yaprak fotoğraflarını toprak ipuçlarıyla birleştirin.
+- Sulama hatırlatıcıları ve widget: Her bitkinin takvimine uygun bildirimler alın ve ana ekran widget'ıyla tek dokunuşta kayıt tutun.
+- Evcil güvenliği ve sera araçları: Çevrimdışı ASPCA zehirlilik tablosu, saksı NFC etiketleri, oda mikroiklimleri ve yerel JSON yedekleme."
+pl-PL,"Polski","LeafCoach: Rośliny i Światło","Doktor roślin offline, miernik światła kamerą i elastyczne podlewanie.","LeafCoach to działający offline asystent pielęgnacji roślin doniczkowych bez konta i reklam, pomagający uniknąć przelania i gnicia korzeni.
+
+Główne funkcje:
+- Adaptacyjne kontrole podłoża: Oblicza odstępy podlewania na podstawie materiału i rozmiaru doniczki, drenażu, podłoża, mikroklimatu pokoju i pory roku.
+- Światłomierz w aparacie: Mierz natężenie światła w luksach w czasie rzeczywistym aparatem lub czujnikiem i sprawdzaj dopasowanie stanowiska do gatunku.
+- Kontekstowy doktor roślin: Połącz zdjęcia liści ze stanem ziemi, aby uzyskać 7-dniowy plan regeneracji, porównanie po 7 dniach oraz diagnozę offline.
+- Przypomnienia i widżet: Otrzymuj powiadomienia dopasowane do harmonogramu każdej rośliny i odhaczaj pielęgnację jednym dotknięciem.
+- Bezpieczeństwo pupili i narzędzia: Tabela toksyczności ASPCA offline, tagi NFC na doniczki, mikroklimaty pokoi oraz lokalne kopie JSON."
+nl-NL,"Nederlands","LeafCoach: Plantenzorg & Licht","Offline plantendokter, cameralichtmeter & slimme waterschema's.","LeafCoach is een offline-first verzorgingscoach voor kamerplanten zonder account of advertenties, ontworpen om wortelrot te voorkomen.
+
+Belangrijkste functies:
+- Adaptieve vochtchecks: Berekent intervallen op basis van potmateriaal, formaat, drainage, grondmix, kamermicroklimaat en seizoen en past zich aan wanneer de grond nog vochtig is.
+- Cameralichtmeter: Meet direct de lichtsterkte in Lux met je camera of lichtsensor en controleer of de plek geschikt is voor jouw plantensoort.
+- Contextgerichte plantendokter: Combineer bladfoto's met gronddetails voor een 7-daags herstelplan, dag-7 vergelijking en een offline regeltriage.
+- Herinneringen & startschermwidget: Ontvang meldingen afgestemd op het schema van elke plant en log verzorging met één tik.
+- Dierveiligheid & kasgereedschap: Offline ASPCA-giftigheidstabel, NFC-pottags, kamermicroklimaten en lokale JSON-back-ups."
+uk,"Українська","LeafCoach: Догляд за рослинами","Офлайн-лікар рослин, люксметр камерою та гнучкий графік поливу.","LeafCoach — офлайн-помічник для догляду за кімнатними рослинами без акаунта та реклами, який допомагає уникати переливу й гниття коренів.
+
+Основні можливості:
+- Адаптивні перевірки ґрунту: Розраховує інтервали поливу з урахуванням матеріалу й розміру горщика, дренажу, субстрату, мікроклімату кімнати та сезону.
+- Люксметр через камеру: Вимірюйте освітленість у люксах у реальному часі камерою або датчиком і перевіряйте придатність місця для обраного виду.
+- Контекстний лікар рослин: Поєднуйте фото листя зі станом ґрунту для 7-денного плану відновлення, порівняння на 7-й день та офлайн-діагностики.
+- Нагадування та віджет: Отримуйте сповіщення за графіком кожної рослини й відмічайте перевірки одним дотиком із головного екрана.
+- Безпека тварин та інструменти: Офлайн-довідник ASPCA, NFC-мітки на горщиках, мікроклімат кімнат і локальне резервне копіювання у JSON."

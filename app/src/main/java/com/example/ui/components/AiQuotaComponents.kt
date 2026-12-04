@@ -51,10 +51,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
+import com.example.R
 import com.example.ai.AiTierUsed
 import com.example.data.AiQuotaManager
 import com.example.data.AiQuotaSnapshot
@@ -135,12 +137,12 @@ fun SoftQuotaNudgeBanner(
             )
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = "${quota.visionRemaining} of ${quota.totalVisionAllowance} free Vision scans left today",
+                    text = stringResource(R.string.quota_nudge_title, quota.visionRemaining, quota.totalVisionAllowance),
                     style = MaterialTheme.typography.titleSmall,
                     color = MaterialTheme.colorScheme.onSurface
                 )
                 Text(
-                    text = "Resets in $resetCountdown · Eco Lite AI saves quota automatically.",
+                    text = stringResource(R.string.quota_nudge_sub, resetCountdown),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -150,7 +152,7 @@ fun SoftQuotaNudgeBanner(
                     onClick = onEnableEcoLite,
                     modifier = Modifier.testTag("nudge_enable_eco_lite")
                 ) {
-                    Text("Eco Lite")
+                    Text(stringResource(R.string.quota_eco_short))
                 }
             }
         }
@@ -208,12 +210,12 @@ fun SmartQuotaRecoveryCard(
                 }
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = if (isRateLimit) "Cloud AI Temporarily Busy" else "Daily Free Vision Quota Reached",
+                        text = if (isRateLimit) stringResource(R.string.quota_busy_title) else stringResource(R.string.quota_reached_title),
                         style = MaterialTheme.typography.titleLarge,
                         color = MaterialTheme.colorScheme.onSurface
                     )
                     Text(
-                        text = "Free allowance resets in $resetCountdown · 0 data lost",
+                        text = stringResource(R.string.quota_reset_zero_loss, resetCountdown),
                         style = MaterialTheme.typography.labelSmall,
                         color = StatusWatch
                     )
@@ -238,12 +240,18 @@ fun SmartQuotaRecoveryCard(
                         verticalArrangement = Arrangement.spacedBy(2.dp)
                     ) {
                         Text(
-                            text = "Your LeafCoach AI Impact",
+                            text = stringResource(R.string.quota_impact_title),
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.onPrimaryContainer
                         )
                         Text(
-                            text = "${quota.lifetimeTriages} leaf diagnoses · ${quota.lifetimeSnapAdds} snap-adds · ${quota.lifetimeRecoveryChecks} recovery checks · ${quota.lifetimeChats} coach tips",
+                            text = stringResource(
+                                R.string.quota_lifetime,
+                                quota.lifetimeTriages,
+                                quota.lifetimeSnapAdds,
+                                quota.lifetimeRecoveryChecks,
+                                quota.lifetimeChats
+                            ),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.9f)
                         )
@@ -263,7 +271,7 @@ fun SmartQuotaRecoveryCard(
                 ) {
                     Icon(Icons.Filled.AutoAwesome, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(8.dp))
-                    Text("Unlock +${AiQuotaManager.GRACE_VISION_BONUS} Free Grace Scans Today")
+                    Text(stringResource(R.string.quota_unlock_grace, AiQuotaManager.GRACE_VISION_BONUS))
                 }
             }
 
@@ -279,7 +287,7 @@ fun SmartQuotaRecoveryCard(
                 ) {
                     Icon(Icons.Filled.Refresh, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(8.dp))
-                    Text("Run with Eco Lite AI (3× Lighter)")
+                    Text(stringResource(R.string.quota_retry_eco))
                 }
             }
 
@@ -294,7 +302,7 @@ fun SmartQuotaRecoveryCard(
             ) {
                 Icon(Icons.Filled.OfflineBolt, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(8.dp))
-                Text("Run Instant Offline Rule Triage (0 credits)")
+                Text(stringResource(R.string.btn_offline_triage))
             }
 
             // Action 4: Queue photo + soil context locally for reset
@@ -309,7 +317,7 @@ fun SmartQuotaRecoveryCard(
                 ) {
                     Icon(Icons.Filled.BookmarkAdd, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(8.dp))
-                    Text("Save Photo & Context to Queue for Reset")
+                    Text(stringResource(R.string.quota_queue_btn))
                 }
             }
 
@@ -319,7 +327,7 @@ fun SmartQuotaRecoveryCard(
             ) {
                 Icon(Icons.Filled.Key, contentDescription = null, modifier = Modifier.size(16.dp))
                 Spacer(Modifier.width(6.dp))
-                Text("Eco Lite & Personal API Key (BYOK)")
+                Text(stringResource(R.string.quota_byok_settings))
             }
         }
     }
@@ -350,9 +358,9 @@ fun QueuedDraftsCard(
                 )
                 Spacer(Modifier.width(8.dp))
                 Column {
-                    Text("Queued Leaf Scans (${drafts.size})", style = MaterialTheme.typography.titleMedium)
+                    Text(stringResource(R.string.drafts_title, drafts.size), style = MaterialTheme.typography.titleMedium)
                     Text(
-                        text = "Saved locally — tap Load to run when ready",
+                        text = stringResource(R.string.drafts_sub),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -390,7 +398,7 @@ fun QueuedDraftsCard(
                             onClick = { onLoadDraft(draft) },
                             modifier = Modifier.testTag("load_draft_${draft.id}")
                         ) {
-                            Text("Load")
+                            Text(stringResource(R.string.action_load))
                         }
                         IconButton(
                             onClick = { onDeleteDraft(draft.id) },
@@ -398,7 +406,7 @@ fun QueuedDraftsCard(
                         ) {
                             Icon(
                                 Icons.Filled.DeleteOutline,
-                                contentDescription = "Delete queued draft",
+                                contentDescription = stringResource(R.string.action_remove),
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
@@ -451,12 +459,12 @@ fun AiQuotaAndByokCard(
                     )
                     Spacer(Modifier.width(8.dp))
                     Column {
-                        Text("AI Quota & Eco Mode", style = MaterialTheme.typography.titleLarge)
+                        Text(stringResource(R.string.quota_title), style = MaterialTheme.typography.titleLarge)
                         Text(
                             text = if (quota.isUsingByok) {
-                                "Active: Your personal Gemini key (BYOK)"
+                                stringResource(R.string.quota_byok_sub)
                             } else {
-                                "Free built-in AI · Resets in $resetCountdown"
+                                stringResource(R.string.quota_free_sub, resetCountdown)
                             },
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -488,7 +496,7 @@ fun AiQuotaAndByokCard(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
-                        Text("Vision Scans (Triage, Snap-Add, Recovery)", style = MaterialTheme.typography.labelMedium)
+                        Text(stringResource(R.string.quota_vision_label), style = MaterialTheme.typography.labelMedium)
                         Text(
                             text = "${quota.visionUsed}/${quota.totalVisionAllowance}",
                             style = MaterialTheme.typography.labelSmall,
@@ -504,7 +512,7 @@ fun AiQuotaAndByokCard(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
-                        Text("Care Coach & Voice Q&A Replies", style = MaterialTheme.typography.labelMedium)
+                        Text(stringResource(R.string.quota_chat_label), style = MaterialTheme.typography.labelMedium)
                         Text(
                             text = "${quota.chatUsed}/${quota.totalChatAllowance}",
                             style = MaterialTheme.typography.labelSmall,
@@ -525,9 +533,9 @@ fun AiQuotaAndByokCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Column(modifier = Modifier.weight(1f)) {
-                    Text("Eco Lite AI Mode", style = MaterialTheme.typography.titleSmall)
+                    Text(stringResource(R.string.quota_eco_title), style = MaterialTheme.typography.titleSmall)
                     Text(
-                        text = "Uses lightweight vision model & 768px photos for faster, quota-friendly scans.",
+                        text = stringResource(R.string.quota_eco_sub),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -551,7 +559,13 @@ fun AiQuotaAndByokCard(
                 ) {
                     Icon(Icons.Filled.Eco, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(8.dp))
-                    Text("Claim +${AiQuotaManager.GRACE_VISION_BONUS} Vision & +${AiQuotaManager.GRACE_CHAT_BONUS} Coach Grace Credits")
+                    Text(
+                        stringResource(
+                            R.string.quota_grace_btn,
+                            AiQuotaManager.GRACE_VISION_BONUS,
+                            AiQuotaManager.GRACE_CHAT_BONUS
+                        )
+                    )
                 }
             }
 
@@ -562,7 +576,13 @@ fun AiQuotaAndByokCard(
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Text(
-                    text = "Lifetime value: ${quota.lifetimeTriages} diagnoses · ${quota.lifetimeSnapAdds} snap-adds · ${quota.lifetimeRecoveryChecks} recovery checks · ${quota.lifetimeChats} coach replies",
+                    text = stringResource(
+                        R.string.quota_lifetime,
+                        quota.lifetimeTriages,
+                        quota.lifetimeSnapAdds,
+                        quota.lifetimeRecoveryChecks,
+                        quota.lifetimeChats
+                    ),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(12.dp)
@@ -578,9 +598,9 @@ fun AiQuotaAndByokCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Column(modifier = Modifier.weight(1f)) {
-                    Text("Bring Your Own Key (Optional)", style = MaterialTheme.typography.titleSmall)
+                    Text(stringResource(R.string.quota_byok_title), style = MaterialTheme.typography.titleSmall)
                     Text(
-                        text = "Heavy plant collectors can paste a free personal Google AI Studio Gemini key to bypass daily app limits. Stored only on your phone.",
+                        text = stringResource(R.string.quota_byok_sub_desc),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -589,7 +609,7 @@ fun AiQuotaAndByokCard(
                     onClick = { showByokSection = !showByokSection },
                     modifier = Modifier.testTag("toggle_byok_section_button")
                 ) {
-                    Text(if (showByokSection) "Hide" else "Setup")
+                    Text(if (showByokSection) stringResource(R.string.action_hide) else stringResource(R.string.action_setup))
                 }
             }
 
@@ -601,7 +621,7 @@ fun AiQuotaAndByokCard(
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text("Use my personal Gemini key", style = MaterialTheme.typography.titleSmall)
+                            Text(stringResource(R.string.quota_byok_use), style = MaterialTheme.typography.titleSmall)
                             Switch(
                                 checked = quota.byokEnabled,
                                 onCheckedChange = onToggleByok,
@@ -613,14 +633,14 @@ fun AiQuotaAndByokCard(
                             shape = RoundedCornerShape(12.dp),
                             modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
                         ) {
-                            Text("Remove Saved Key")
+                            Text(stringResource(R.string.quota_byok_remove))
                         }
                     } else {
                         OutlinedTextField(
                             value = keyInput,
                             onValueChange = { keyInput = it },
-                            label = { Text("Personal Gemini API Key") },
-                            placeholder = { Text("Paste key (starts with AIza…)") },
+                            label = { Text(stringResource(R.string.quota_byok_label)) },
+                            placeholder = { Text(stringResource(R.string.quota_byok_hint)) },
                             singleLine = true,
                             visualTransformation = if (showKeyText) {
                                 VisualTransformation.None
@@ -631,7 +651,7 @@ fun AiQuotaAndByokCard(
                                 IconButton(onClick = { showKeyText = !showKeyText }) {
                                     Icon(
                                         imageVector = if (showKeyText) Icons.Filled.VisibilityOff else Icons.Filled.Visibility,
-                                        contentDescription = if (showKeyText) "Hide key" else "Show key"
+                                        contentDescription = if (showKeyText) stringResource(R.string.action_hide) else stringResource(R.string.action_open)
                                     )
                                 }
                             },
@@ -654,7 +674,7 @@ fun AiQuotaAndByokCard(
                         ) {
                             Icon(Icons.Filled.Key, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(8.dp))
-                            Text("Save Key Locally & Enable BYOK")
+                            Text(stringResource(R.string.quota_byok_save))
                         }
                     }
                 }

@@ -52,7 +52,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.example.R
 import com.example.analytics.PromptDecision
 import com.example.analytics.PromptUserState
 import com.example.data.AiQuotaSnapshot
@@ -133,7 +135,7 @@ fun ToolsScreen(
                     reminderSettings.quietWhenNoneDue,
                     reminderSettings.perPlantScheduleEnabled
                 )
-                notificationStatusMsg = "Schedule reminders synced for ${reminderSettings.formattedTime}."
+                notificationStatusMsg = context.getString(R.string.reminders_synced, reminderSettings.formattedTime)
             } else {
                 val previewPlant = duePlants.firstOrNull() ?: plants.firstOrNull()
                 val sent = if (reminderSettings.perPlantScheduleEnabled && previewPlant != null) {
@@ -148,10 +150,10 @@ fun ToolsScreen(
                         duePlantNames = duePlants.map { it.name }
                     )
                 }
-                notificationStatusMsg = if (sent) "Sent interactive plant check-in notification!" else "Unable to post notification."
+                notificationStatusMsg = if (sent) context.getString(R.string.reminders_sent) else context.getString(R.string.reminders_disabled)
             }
         } else {
-            notificationStatusMsg = "Notification permission denied. You can still check your queue in the Today tab."
+            notificationStatusMsg = context.getString(R.string.reminders_denied)
         }
     }
 
@@ -175,8 +177,8 @@ fun ToolsScreen(
     ) {
         item {
             BotanicalSectionHeader(
-                title = "Camera Meter & Sensors",
-                subtitle = "Camera light meter, plant suitability, AI quota, NFC tags & pet safety"
+                title = stringResource(R.string.tools_section_title),
+                subtitle = stringResource(R.string.tools_section_sub)
             )
         }
 
@@ -223,12 +225,12 @@ fun ToolsScreen(
                         )
                         Spacer(Modifier.width(8.dp))
                         Column {
-                            Text("NFC Pot Tag Automation", style = MaterialTheme.typography.titleLarge)
+                            Text(stringResource(R.string.nfc_title), style = MaterialTheme.typography.titleLarge)
                             Text(
                                 text = when {
-                                    nfcAdapter == null -> "NFC hardware not present on this device"
-                                    !nfcAdapter.isEnabled -> "NFC is turned off in Android Settings"
-                                    else -> "NFC Ready — tap any pot sticker to phone back"
+                                    nfcAdapter == null -> stringResource(R.string.nfc_unavailable)
+                                    !nfcAdapter.isEnabled -> stringResource(R.string.nfc_disabled)
+                                    else -> stringResource(R.string.nfc_ready)
                                 },
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -237,7 +239,7 @@ fun ToolsScreen(
                     }
 
                     Text(
-                        text = "Stick an inexpensive NFC sticker on a plant pot and tap your phone to jump straight to that plant's moisture check-back card.",
+                        text = stringResource(R.string.nfc_desc),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -249,7 +251,7 @@ fun ToolsScreen(
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Text(
-                                text = "Last detected NFC Tag UID: $lastScannedNfcTagId",
+                                text = stringResource(R.string.nfc_last_uid, lastScannedNfcTagId),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onPrimaryContainer,
                                 modifier = Modifier.padding(10.dp)
@@ -276,7 +278,7 @@ fun ToolsScreen(
                                 shape = RoundedCornerShape(14.dp),
                                 modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
                             ) {
-                                Text("Link Tag to ${selectedPlantForNfc?.name ?: "Plant"}")
+                                Text(stringResource(R.string.nfc_btn_link, selectedPlantForNfc?.name ?: ""))
                             }
                         }
                     }
@@ -357,12 +359,12 @@ fun ToolsScreen(
                         }
                         notificationStatusMsg = if (sent) {
                             if (reminderSettings.perPlantScheduleEnabled && previewPlant != null) {
-                                "Posted interactive check-in for ${previewPlant.name} (try Watered / Still Damp!)."
+                                context.getString(R.string.reminders_sent_plant, previewPlant.name)
                             } else {
-                                "Check-in summary posted to your notification shade."
+                                context.getString(R.string.reminders_sent_summary)
                             }
                         } else {
-                            "Notifications are currently disabled in system settings."
+                            context.getString(R.string.reminders_disabled)
                         }
                     }
                 }
@@ -409,9 +411,9 @@ fun ToolsScreen(
                         )
                         Spacer(Modifier.width(8.dp))
                         Column {
-                            Text("Nearby Plant Nurseries", style = MaterialTheme.typography.titleLarge)
+                            Text(stringResource(R.string.nursery_title), style = MaterialTheme.typography.titleLarge)
                             Text(
-                                text = "Find chunky aroid mix, neem oil & terracotta pots nearby",
+                                text = stringResource(R.string.nursery_sub),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -437,7 +439,7 @@ fun ToolsScreen(
                                     true
                                 }.getOrDefault(false)
                                 if (!webOk) {
-                                    mapsFallbackMsg = "No maps or browser app installed to open nursery search."
+                                    mapsFallbackMsg = context.getString(R.string.nursery_no_app)
                                 }
                             }
                         },
@@ -449,7 +451,7 @@ fun ToolsScreen(
                     ) {
                         Icon(Icons.Filled.LocationOn, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(8.dp))
-                        Text("Open Nearby Nurseries in Maps")
+                        Text(stringResource(R.string.nursery_btn))
                     }
                     if (!mapsFallbackMsg.isNullOrBlank()) {
                         Text(
@@ -489,8 +491,8 @@ fun ToolsScreen(
         // 4. Verified Offline ASPCA Pet Safety Directory
         item {
             BotanicalSectionHeader(
-                title = "Verified Pet Safety Guide",
-                subtitle = "100% offline ASPCA-referenced toxicity table — never AI-guessed"
+                title = stringResource(R.string.pet_guide_title),
+                subtitle = stringResource(R.string.pet_guide_sub)
             )
         }
         item {
@@ -498,7 +500,7 @@ fun ToolsScreen(
                 OutlinedTextField(
                     value = petSearchQuery,
                     onValueChange = { petSearchQuery = it },
-                    placeholder = { Text("Check Lily, Monstera, Calathea, Sago Palm…") },
+                    placeholder = { Text(stringResource(R.string.pet_search_hint)) },
                     leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
                     trailingIcon = {
                         if (petSearchQuery.isNotEmpty()) {
@@ -506,7 +508,7 @@ fun ToolsScreen(
                                 onClick = { petSearchQuery = "" },
                                 modifier = Modifier.size(48.dp)
                             ) {
-                                Icon(Icons.Filled.Close, contentDescription = "Clear pet search")
+                                Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.action_clear))
                             }
                         }
                     },
@@ -521,22 +523,22 @@ fun ToolsScreen(
                     FilterChip(
                         selected = petSafetyFilter == "ALL",
                         onClick = { petSafetyFilter = "ALL" },
-                        label = { Text("All (${BotanicalCatalog.speciesList.size})") }
+                        label = { Text(stringResource(R.string.filter_all, BotanicalCatalog.speciesList.size)) }
                     )
                     FilterChip(
                         selected = petSafetyFilter == "SAFE",
                         onClick = { petSafetyFilter = "SAFE" },
-                        label = { Text("Pet-Safe") }
+                        label = { Text(stringResource(R.string.pet_safe)) }
                     )
                     FilterChip(
                         selected = petSafetyFilter == "TOXIC",
                         onClick = { petSafetyFilter = "TOXIC" },
-                        label = { Text("Irritant") }
+                        label = { Text(stringResource(R.string.pet_filter_irritant)) }
                     )
                     FilterChip(
                         selected = petSafetyFilter == "SEVERE",
                         onClick = { petSafetyFilter = "SEVERE" },
-                        label = { Text("Emergency Risk") }
+                        label = { Text(stringResource(R.string.pet_filter_emergency)) }
                     )
                 }
             }
@@ -586,10 +588,10 @@ fun ToolsScreen(
                                 Spacer(Modifier.width(4.dp))
                                 Text(
                                     text = when (species.petSafety) {
-                                        PetSafetyLevel.PET_SAFE -> "Pet-Safe"
-                                        PetSafetyLevel.TOXIC_IRRITANT -> "Toxic"
-                                        PetSafetyLevel.HIGHLY_TOXIC -> "Severe"
-                                        PetSafetyLevel.UNKNOWN -> "Check"
+                                        PetSafetyLevel.PET_SAFE -> stringResource(R.string.pet_safe)
+                                        PetSafetyLevel.TOXIC_IRRITANT -> stringResource(R.string.pet_toxic)
+                                        PetSafetyLevel.HIGHLY_TOXIC -> stringResource(R.string.pet_severe)
+                                        PetSafetyLevel.UNKNOWN -> stringResource(R.string.pet_check)
                                     },
                                     style = MaterialTheme.typography.labelSmall,
                                     color = accent

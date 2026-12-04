@@ -33,7 +33,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.example.R
 import com.example.ui.theme.StatusThriving
 
 /**
@@ -74,12 +76,12 @@ fun DonationHomeBanner(
             }
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = "100% Offline & Ad-Free",
+                    text = stringResource(R.string.support_banner_title),
                     style = MaterialTheme.typography.titleSmall,
                     color = MaterialTheme.colorScheme.onPrimaryContainer
                 )
                 Text(
-                    text = "LeafCoach helpful? Buy the indie dev a coffee.",
+                    text = stringResource(R.string.support_banner_sub),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.85f)
                 )
@@ -89,7 +91,7 @@ fun DonationHomeBanner(
                 contentPadding = PaddingValues(horizontal = 10.dp),
                 modifier = Modifier.heightIn(min = 48.dp).testTag("home_banner_support_button")
             ) {
-                Text("Support")
+                Text(stringResource(R.string.action_support))
             }
             IconButton(
                 onClick = onDismiss,
@@ -97,7 +99,7 @@ fun DonationHomeBanner(
             ) {
                 Icon(
                     Icons.Filled.Close,
-                    contentDescription = "Hide support banner for 14 days",
+                    contentDescription = stringResource(R.string.action_dismiss),
                     modifier = Modifier.size(18.dp)
                 )
             }
@@ -134,13 +136,13 @@ fun PostOperationSupportCard(
                 )
                 Spacer(Modifier.width(8.dp))
                 Text(
-                    text = "Plan Ready! Support Independent Care Tools",
+                    text = stringResource(R.string.post_op_title),
                     style = MaterialTheme.typography.titleSmall,
                     color = MaterialTheme.colorScheme.onSurface
                 )
             }
             Text(
-                text = "No ads, no accounts, no tracking. Buy the dev a coffee if this triage helped save your plant.",
+                text = stringResource(R.string.post_op_sub),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -155,13 +157,13 @@ fun PostOperationSupportCard(
                 ) {
                     Icon(Icons.Filled.Favorite, contentDescription = null, modifier = Modifier.size(15.dp))
                     Spacer(Modifier.width(6.dp))
-                    Text("Buy a Coffee")
+                    Text(stringResource(R.string.btn_buy_coffee))
                 }
                 TextButton(
                     onClick = onDismiss,
                     modifier = Modifier.heightIn(min = 48.dp).testTag("post_op_dismiss_button")
                 ) {
-                    Text("Not now")
+                    Text(stringResource(R.string.action_not_now))
                 }
             }
         }
@@ -206,12 +208,12 @@ fun SupportDevelopmentCard(
                     )
                     Spacer(Modifier.width(8.dp))
                     Column {
-                        Text("Support Development", style = MaterialTheme.typography.titleLarge)
+                        Text(stringResource(R.string.support_dev_title), style = MaterialTheme.typography.titleLarge)
                         Text(
                             text = if (isActiveSupporter) {
-                                "Active Supporter Badge · Banners disabled"
+                                stringResource(R.string.support_dev_active)
                             } else {
-                                "100% Offline & Ad-Free · $positiveActionCount plant care wins"
+                                stringResource(R.string.support_dev_wins, positiveActionCount)
                             },
                             style = MaterialTheme.typography.bodySmall,
                             color = if (isActiveSupporter) StatusThriving else MaterialTheme.colorScheme.onSurfaceVariant
@@ -221,7 +223,7 @@ fun SupportDevelopmentCard(
             }
 
             Text(
-                text = "LeafCoach is built independently with local storage, zero ads, and no forced subscriptions. Voluntary tips via PayPal QR or Ko-fi help fund botanical maintenance.",
+                text = stringResource(R.string.support_dev_desc),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -237,7 +239,7 @@ fun SupportDevelopmentCard(
                 ) {
                     Icon(Icons.Filled.QrCode2, contentDescription = null, modifier = Modifier.size(17.dp))
                     Spacer(Modifier.width(6.dp))
-                    Text("PayPal / QR")
+                    Text(stringResource(R.string.btn_paypal_qr))
                 }
                 OutlinedButton(
                     onClick = onOpenKofiDirect,
@@ -246,7 +248,7 @@ fun SupportDevelopmentCard(
                 ) {
                     Icon(Icons.Filled.LocalCafe, contentDescription = null, modifier = Modifier.size(17.dp))
                     Spacer(Modifier.width(6.dp))
-                    Text("Ko-fi")
+                    Text(stringResource(R.string.btn_kofi))
                 }
             }
         }

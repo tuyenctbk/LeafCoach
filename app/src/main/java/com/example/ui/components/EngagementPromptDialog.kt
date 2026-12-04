@@ -31,9 +31,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
+import com.example.R
 import com.example.analytics.ActivePromptUi
 import com.example.analytics.PromptType
 import com.example.analytics.PromptUserAction
@@ -66,26 +68,27 @@ fun EngagementPromptDialog(
     val (icon, headline, body, primaryLabel, optOutLabel) = when (prompt.type) {
         PromptType.UPDATE_APP -> PromptCopy(
             icon = Icons.Filled.SystemUpdate,
-            headline = "LeafCoach ${prompt.availableVersionName ?: "Update"} Ready",
-            body = prompt.updateNotes.ifBlank {
-                "A newer release of LeafCoach is available with botanical care improvements and fixes."
-            },
-            primaryLabel = "Update on Google Play",
-            optOutLabel = "Skip this version"
+            headline = stringResource(
+                R.string.prompt_update_title,
+                prompt.availableVersionName ?: stringResource(R.string.action_updates)
+            ),
+            body = prompt.updateNotes.ifBlank { stringResource(R.string.prompt_update_body) },
+            primaryLabel = stringResource(R.string.prompt_update_btn),
+            optOutLabel = stringResource(R.string.prompt_skip_version)
         )
         PromptType.RATE_APP, PromptType.DONATE_APP -> PromptCopy(
             icon = Icons.Filled.StarRate,
-            headline = "Enjoying LeafCoach?",
-            body = "If adaptive soil check-backs or AI leaf triage helped your plants thrive, an honest rating on Google Play helps other plant keepers find us.",
-            primaryLabel = "Rate on Google Play",
-            optOutLabel = "Don't ask again"
+            headline = stringResource(R.string.prompt_rate_title),
+            body = stringResource(R.string.prompt_rate_body),
+            primaryLabel = stringResource(R.string.prompt_rate_btn),
+            optOutLabel = stringResource(R.string.action_dont_ask_again)
         )
         PromptType.SHARE_APP -> PromptCopy(
             icon = Icons.Filled.Share,
-            headline = "Help a Friend's Plants Thrive",
-            body = "Know someone juggling crispy leaves or tricky watering schedules? Share LeafCoach in one tap.",
-            primaryLabel = "Share LeafCoach",
-            optOutLabel = "Don't ask again"
+            headline = stringResource(R.string.prompt_share_title),
+            body = stringResource(R.string.prompt_share_body),
+            primaryLabel = stringResource(R.string.prompt_share_btn),
+            optOutLabel = stringResource(R.string.action_dont_ask_again)
         )
     }
 
@@ -167,7 +170,7 @@ fun EngagementPromptDialog(
                             .heightIn(min = 48.dp)
                             .testTag("prompt_snooze_button")
                     ) {
-                        Text("Not now")
+                        Text(stringResource(R.string.action_not_now))
                     }
                     TextButton(
                         onClick = { onAction(prompt.type, PromptUserAction.OPT_OUT) },

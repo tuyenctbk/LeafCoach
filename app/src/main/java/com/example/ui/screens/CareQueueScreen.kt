@@ -69,6 +69,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -157,13 +158,14 @@ fun CareQueueScreen(
         }
     }
 
-    val greeting = remember {
+    val greetingRes = remember {
         when (Calendar.getInstance().get(Calendar.HOUR_OF_DAY)) {
-            in 5..11 -> "Good morning"
-            in 12..17 -> "Good afternoon"
-            else -> "Good evening"
+            in 5..11 -> R.string.greeting_morning
+            in 12..17 -> R.string.greeting_afternoon
+            else -> R.string.greeting_evening
         }
     }
+    val greeting = stringResource(greetingRes)
 
     LazyColumn(
         modifier = modifier.fillMaxSize(),
@@ -220,7 +222,7 @@ fun CareQueueScreen(
                                 )
                                 Spacer(Modifier.width(5.dp))
                                 Text(
-                                    text = "OFFLINE-FIRST · NO LOGIN",
+                                    text = stringResource(R.string.badge_offline_no_login),
                                     style = MaterialTheme.typography.labelSmall,
                                     color = MaterialTheme.colorScheme.onPrimaryContainer
                                 )
@@ -234,9 +236,9 @@ fun CareQueueScreen(
                         )
                         Text(
                             text = when {
-                                state.allPlants.isEmpty() -> "Your Windowsill"
-                                state.dueTodayOrOverdue.isEmpty() -> "All Hydrated"
-                                else -> "${state.dueTodayOrOverdue.size} Check${if (state.dueTodayOrOverdue.size == 1) "" else "s"} Ready"
+                                state.allPlants.isEmpty() -> stringResource(R.string.hero_windowsill)
+                                state.dueTodayOrOverdue.isEmpty() -> stringResource(R.string.hero_all_hydrated)
+                                else -> stringResource(R.string.hero_checks_ready, state.dueTodayOrOverdue.size)
                             },
                             style = MaterialTheme.typography.headlineLarge,
                             color = MaterialTheme.colorScheme.onBackground
@@ -244,11 +246,11 @@ fun CareQueueScreen(
                         Spacer(Modifier.height(3.dp))
                         Text(
                             text = if (state.allPlants.isEmpty()) {
-                                "Adaptive moisture checks & AI leaf triage."
+                                stringResource(R.string.hero_empty_desc)
                             } else if (state.dueTodayOrOverdue.isEmpty()) {
-                                "All ${state.allPlants.size} plants are hydrated right now."
+                                stringResource(R.string.hero_hydrated_desc, state.allPlants.size)
                             } else {
-                                "${state.dueTodayOrOverdue.size} soil check-in${if (state.dueTodayOrOverdue.size == 1) "" else "s"} ready today."
+                                stringResource(R.string.hero_due_desc, state.dueTodayOrOverdue.size)
                             },
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -267,19 +269,19 @@ fun CareQueueScreen(
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     VitalityStatChip(
-                        label = "PLANTS",
+                        label = stringResource(R.string.stat_plants),
                         value = "${state.allPlants.size}",
                         accent = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.weight(1f)
                     )
                     VitalityStatChip(
-                        label = "DUE TODAY",
+                        label = stringResource(R.string.stat_due),
                         value = "${state.dueTodayOrOverdue.size}",
                         accent = if (state.dueTodayOrOverdue.isEmpty()) StatusThriving else MaterialTheme.colorScheme.secondary,
                         modifier = Modifier.weight(1f)
                     )
                     VitalityStatChip(
-                        label = "THRIVING",
+                        label = stringResource(R.string.stat_thriving),
                         value = "$thrivingCount/${state.allPlants.size}",
                         accent = StatusThriving,
                         modifier = Modifier.weight(1f)
@@ -304,7 +306,7 @@ fun CareQueueScreen(
                 ) {
                     Icon(Icons.Filled.AutoAwesome, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(6.dp))
-                    Text("Diagnose Leaf")
+                    Text(stringResource(R.string.cta_diagnose_leaf))
                 }
                 OutlinedButton(
                     onClick = { onOpenAddPlant(null) },
@@ -316,7 +318,7 @@ fun CareQueueScreen(
                 ) {
                     Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(6.dp))
-                    Text("Add Plant")
+                    Text(stringResource(R.string.cta_add_plant))
                 }
             }
         }
@@ -377,14 +379,14 @@ fun CareQueueScreen(
                         }
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = if (isListening) "Listening… speak naturally" else "Muddy-Hands Voice Check-In",
+                                text = if (isListening) stringResource(R.string.voice_listening) else stringResource(R.string.voice_title),
                                 style = MaterialTheme.typography.titleSmall
                             )
                             Text(
                                 text = if (isListening && partialTranscript.isNotBlank()) {
                                     "“$partialTranscript”"
                                 } else {
-                                    "Say “Watered Monstera”, “Still damp”, or ask a care question"
+                                    stringResource(R.string.voice_hint)
                                 },
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -396,13 +398,13 @@ fun CareQueueScreen(
                             contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
                             modifier = Modifier.heightIn(min = 48.dp).testTag("voice_checkin_button")
                         ) {
-                            Text(if (isListening) "Stop" else "Speak")
+                            Text(if (isListening) stringResource(R.string.action_stop) else stringResource(R.string.action_speak))
                         }
                     }
 
                     AnimatedVisibility(visible = micPermissionDenied) {
                         Text(
-                            text = "Microphone permission was denied. Enable it in Android Settings to use hands-free voice logging.",
+                            text = stringResource(R.string.voice_mic_denied),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.error
                         )
@@ -424,7 +426,7 @@ fun CareQueueScreen(
                             ) {
                                 CircularProgressIndicator(strokeWidth = 2.dp, modifier = Modifier.size(16.dp))
                                 Text(
-                                    text = "Answering “${voiceCoachState.transcript}”…",
+                                    text = stringResource(R.string.voice_answering, voiceCoachState.transcript),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.primary
                                 )
@@ -478,7 +480,7 @@ fun CareQueueScreen(
                                         }
                                     }
                                     Text(
-                                        text = "You: “${voiceCoachState.spokenCommand}”",
+                                        text = stringResource(R.string.voice_you_said, voiceCoachState.spokenCommand),
                                         style = MaterialTheme.typography.labelSmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
@@ -526,23 +528,23 @@ fun CareQueueScreen(
                             Spacer(Modifier.width(12.dp))
                             Column {
                                 Text(
-                                    text = "Your Windowsill Awaits",
+                                    text = stringResource(R.string.empty_garden_title),
                                     style = MaterialTheme.typography.titleLarge
                                 )
                                 Text(
-                                    text = "No rigid schedules that cause root rot",
+                                    text = stringResource(R.string.empty_garden_sub),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
                         }
                         Text(
-                            text = "Add your houseplants with their pot material, drainage, and soil mix. LeafCoach prompts gentle soil check-backs and adapts automatically when soil stays damp or dries early.",
+                            text = stringResource(R.string.empty_garden_body),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                         Text(
-                            text = "Quick-start from common species:",
+                            text = stringResource(R.string.empty_quickstart),
                             style = MaterialTheme.typography.titleSmall,
                             color = MaterialTheme.colorScheme.onSurface
                         )
@@ -571,8 +573,8 @@ fun CareQueueScreen(
         } else {
             item {
                 BotanicalSectionHeader(
-                    title = "Moisture Check-Ins",
-                    subtitle = "Touch 2 inches into soil first, then tap how it feels"
+                    title = stringResource(R.string.today_title),
+                    subtitle = stringResource(R.string.today_subtitle)
                 )
             }
 
@@ -590,19 +592,19 @@ fun CareQueueScreen(
                         ) {
                             Icon(
                                 Icons.Filled.CheckCircle,
-                                contentDescription = "All caught up",
+                                contentDescription = stringResource(R.string.caught_up_title),
                                 tint = StatusThriving,
                                 modifier = Modifier.size(28.dp)
                             )
                             Spacer(Modifier.width(12.dp))
                             Column {
                                 Text(
-                                    text = "All caught up for today!",
+                                    text = stringResource(R.string.caught_up_title),
                                     style = MaterialTheme.typography.titleMedium,
                                     color = StatusThriving
                                 )
                                 Text(
-                                    text = "None of your plants need a moisture check right now.",
+                                    text = stringResource(R.string.caught_up_body),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -626,8 +628,8 @@ fun CareQueueScreen(
             if (state.upcomingPlants.isNotEmpty()) {
                 item {
                     BotanicalSectionHeader(
-                        title = "Coming Up",
-                        subtitle = "Next soil checks calibrated to pot & season"
+                        title = stringResource(R.string.coming_up_title),
+                        subtitle = stringResource(R.string.coming_up_subtitle)
                     )
                 }
                 items(state.upcomingPlants, key = { "up_${it.id}" }) { plant ->
@@ -774,7 +776,7 @@ private fun DuePlantCheckCard(
                         )
                         Spacer(Modifier.width(6.dp))
                         Text(
-                            text = "No drainage hole — water sparingly only if deep soil is dry.",
+                            text = stringResource(R.string.warn_no_drainage),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurface
                         )
@@ -819,7 +821,7 @@ private fun UpcomingPlantRow(
             Column(modifier = Modifier.weight(1f)) {
                 Text(text = plant.name, style = MaterialTheme.typography.titleMedium)
                 Text(
-                    text = "${plant.species} · Every ${plant.computedIntervalDays}d",
+                    text = "${plant.species} · ${stringResource(R.string.every_days, plant.computedIntervalDays)}",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )

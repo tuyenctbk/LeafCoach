@@ -58,7 +58,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.example.R
 import com.example.data.CareScheduleEngine
 import com.example.data.LocalBackupManager
 import com.example.data.local.PlantEntity
@@ -126,16 +128,16 @@ fun MorningReminderCard(
                     )
                     Spacer(Modifier.width(8.dp))
                     Column {
-                        Text("Schedule Check-In Reminders", style = MaterialTheme.typography.titleLarge)
+                        Text(stringResource(R.string.reminders_title), style = MaterialTheme.typography.titleLarge)
                         Text(
                             text = if (settings.enabled) {
                                 if (settings.perPlantScheduleEnabled) {
-                                    "WorkManager synced to ${plants.size} plant schedule${if (plants.size == 1) "" else "s"} at ${settings.formattedTime}"
+                                    stringResource(R.string.reminders_sub_per_plant, plants.size, settings.formattedTime)
                                 } else {
-                                    "Daily digest scheduled at ${settings.formattedTime} via WorkManager"
+                                    stringResource(R.string.reminders_sub_digest, settings.formattedTime)
                                 }
                             } else {
-                                "Background reminders aligned to each plant's watering cadence"
+                                stringResource(R.string.reminders_sub_off)
                             },
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -153,7 +155,7 @@ fun MorningReminderCard(
             AnimatedVisibility(visible = settings.enabled) {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text(
-                        text = "Preferred reminder hour:",
+                        text = stringResource(R.string.reminders_hour_label),
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -177,9 +179,9 @@ fun MorningReminderCard(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
-                            Text("Per-plant schedule alerts", style = MaterialTheme.typography.titleSmall)
+                            Text(stringResource(R.string.reminders_per_plant_title), style = MaterialTheme.typography.titleSmall)
                             Text(
-                                text = "Notify on each plant's due date with 1-tap Watered & Still Damp actions",
+                                text = stringResource(R.string.reminders_per_plant_sub),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -197,9 +199,9 @@ fun MorningReminderCard(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
-                            Text("Stay quiet when all hydrated", style = MaterialTheme.typography.titleSmall)
+                            Text(stringResource(R.string.reminders_quiet_title), style = MaterialTheme.typography.titleSmall)
                             Text(
-                                text = "Skip notification when 0 plants are due today",
+                                text = stringResource(R.string.reminders_quiet_sub),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -222,7 +224,7 @@ fun MorningReminderCard(
                                 verticalArrangement = Arrangement.spacedBy(6.dp)
                             ) {
                                 Text(
-                                    text = "Upcoming WorkManager Queue",
+                                    text = stringResource(R.string.reminders_queue_title),
                                     style = MaterialTheme.typography.labelMedium,
                                     color = MaterialTheme.colorScheme.primary
                                 )
@@ -238,7 +240,7 @@ fun MorningReminderCard(
                                                 style = MaterialTheme.typography.titleSmall
                                             )
                                             Text(
-                                                text = "${item.formattedSchedule()} · every ${item.computedIntervalDays}d",
+                                                text = "${item.formattedSchedule()} · ${stringResource(R.string.every_days, item.computedIntervalDays)}",
                                                 style = MaterialTheme.typography.bodySmall,
                                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                                             )
@@ -249,7 +251,7 @@ fun MorningReminderCard(
                                                 shape = RoundedCornerShape(999.dp)
                                             ) {
                                                 Text(
-                                                    text = "Due",
+                                                    text = stringResource(R.string.reminders_due_badge),
                                                     style = MaterialTheme.typography.labelSmall,
                                                     color = StatusWatch,
                                                     modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
@@ -272,7 +274,7 @@ fun MorningReminderCard(
                     .heightIn(min = 48.dp)
                     .testTag("send_checkin_notification_button")
             ) {
-                Text("Send Test Plant Check Notification")
+                Text(stringResource(R.string.reminders_btn_test))
             }
 
             if (!statusMessage.isNullOrBlank()) {
@@ -316,9 +318,9 @@ fun HomeWidgetPromoCard(
                 )
                 Spacer(Modifier.width(8.dp))
                 Column(modifier = Modifier.weight(1f)) {
-                    Text("Home Screen Check-In Widget", style = MaterialTheme.typography.titleLarge)
+                    Text(stringResource(R.string.widget_title), style = MaterialTheme.typography.titleLarge)
                     Text(
-                        text = "1-tap Watered & Still Damp actions right on your launcher",
+                        text = stringResource(R.string.widget_sub),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -337,12 +339,13 @@ fun HomeWidgetPromoCard(
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = if (dueCount == 0) "All plants hydrated" else "$dueCount plant${if (dueCount == 1) "" else "s"} ready to check",
+                            text = if (dueCount == 0) stringResource(R.string.subtitle_all_hydrated)
+                            else stringResource(R.string.subtitle_checks_due, dueCount),
                             style = MaterialTheme.typography.titleSmall,
                             color = MaterialTheme.colorScheme.onPrimaryContainer
                         )
                         Text(
-                            text = "Syncs automatically after every check-in & morning digest",
+                            text = stringResource(R.string.widget_sync_sub),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f)
                         )
@@ -366,16 +369,16 @@ fun HomeWidgetPromoCard(
                                 manager.requestPinAppWidget(provider, null, null)
                             }.getOrDefault(false)
                             if (requested) {
-                                pinFeedback = "Confirm in your launcher popup to place the LeafCoach widget."
-                                onShowStatus("Widget pin dialog requested!")
+                                pinFeedback = context.getString(R.string.widget_pin_confirm)
+                                onShowStatus(context.getString(R.string.widget_pin_confirm))
                             } else {
-                                pinFeedback = "Long-press your home screen -> Widgets -> LeafCoach to add."
+                                pinFeedback = context.getString(R.string.widget_pin_manual)
                             }
                         } else {
-                            pinFeedback = "Long-press your home screen -> Widgets -> LeafCoach to add."
+                            pinFeedback = context.getString(R.string.widget_pin_manual)
                         }
                     } else {
-                        pinFeedback = "Long-press your home screen -> Widgets -> LeafCoach to add."
+                        pinFeedback = context.getString(R.string.widget_pin_manual)
                     }
                 },
                 shape = RoundedCornerShape(14.dp),
@@ -386,7 +389,7 @@ fun HomeWidgetPromoCard(
             ) {
                 Icon(Icons.Filled.Widgets, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(8.dp))
-                Text("Add Widget to Home Screen")
+                Text(stringResource(R.string.widget_btn_pin))
             }
 
             if (!pinFeedback.isNullOrBlank()) {
@@ -450,12 +453,12 @@ fun LocalBackupRestoreCard(
                 )
                 Spacer(Modifier.width(8.dp))
                 Column(modifier = Modifier.weight(1f)) {
-                    Text("Local Backup & Restore", style = MaterialTheme.typography.titleLarge)
+                    Text(stringResource(R.string.backup_title), style = MaterialTheme.typography.titleLarge)
                     Text(
                         text = if (lastBackupLabel != null) {
-                            "Last backup: $lastBackupLabel"
+                            stringResource(R.string.backup_last, lastBackupLabel)
                         } else {
-                            "Export your garden JSON before switching phones — 0 cloud cost"
+                            stringResource(R.string.backup_sub_empty)
                         },
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -464,7 +467,7 @@ fun LocalBackupRestoreCard(
             }
 
             Text(
-                text = "Includes all $plantCount plant${if (plantCount == 1) "" else "s"}, watering timelines, AI diagnoses, and room microclimates. Uses Android's secure document picker with zero storage permissions.",
+                text = stringResource(R.string.backup_desc, plantCount),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -493,7 +496,7 @@ fun LocalBackupRestoreCard(
                     } else {
                         Icon(Icons.Filled.Upload, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(6.dp))
-                        Text("Export JSON")
+                        Text(stringResource(R.string.backup_btn_export))
                     }
                 }
                 OutlinedButton(
@@ -509,7 +512,7 @@ fun LocalBackupRestoreCard(
                 ) {
                     Icon(Icons.Filled.Download, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(6.dp))
-                    Text("Restore JSON")
+                    Text(stringResource(R.string.backup_btn_restore))
                 }
             }
         }
@@ -519,11 +522,9 @@ fun LocalBackupRestoreCard(
     if (chosenUri != null) {
         AlertDialog(
             onDismissRequest = { pendingImportUri = null },
-            title = { Text("Restore Garden Backup?") },
+            title = { Text(stringResource(R.string.backup_dialog_title)) },
             text = {
-                Text(
-                    "Choose whether to merge the backup into your current greenhouse or replace all existing local plants, logs, and diagnoses."
-                )
+                Text(stringResource(R.string.backup_dialog_body))
             },
             confirmButton = {
                 Button(
@@ -533,13 +534,13 @@ fun LocalBackupRestoreCard(
                     },
                     modifier = Modifier.testTag("backup_restore_merge_button")
                 ) {
-                    Text("Merge")
+                    Text(stringResource(R.string.backup_btn_merge))
                 }
             },
             dismissButton = {
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     TextButton(onClick = { pendingImportUri = null }) {
-                        Text("Cancel")
+                        Text(stringResource(R.string.action_cancel))
                     }
                     TextButton(
                         onClick = {
@@ -548,7 +549,7 @@ fun LocalBackupRestoreCard(
                         },
                         modifier = Modifier.testTag("backup_restore_replace_button")
                     ) {
-                        Text("Replace All", color = MaterialTheme.colorScheme.error)
+                        Text(stringResource(R.string.backup_btn_replace), color = MaterialTheme.colorScheme.error)
                     }
                 }
             }
@@ -600,7 +601,7 @@ fun RoomMicroclimatesSection(
                 )
                 Spacer(Modifier.width(6.dp))
                 Text(
-                    text = "Room Microclimates",
+                    text = stringResource(R.string.rooms_title),
                     style = MaterialTheme.typography.titleMedium
                 )
             }
@@ -609,7 +610,7 @@ fun RoomMicroclimatesSection(
                     onClick = { onSelectRoomFilter(null) },
                     contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp)
                 ) {
-                    Text("Show All Rooms")
+                    Text(stringResource(R.string.rooms_show_all))
                 }
             }
         }
@@ -682,7 +683,7 @@ fun RoomMicroclimatesSection(
                             FilterChip(
                                 selected = hasRadiator,
                                 onClick = { onToggleRadiator(roomName, !hasRadiator) },
-                                label = { Text("Dry Heat", style = MaterialTheme.typography.labelSmall) },
+                                label = { Text(stringResource(R.string.chip_dry_heat), style = MaterialTheme.typography.labelSmall) },
                                 leadingIcon = {
                                     Icon(
                                         Icons.Filled.LocalFireDepartment,
@@ -694,7 +695,7 @@ fun RoomMicroclimatesSection(
                             FilterChip(
                                 selected = hasHumidifier,
                                 onClick = { onToggleHumidifier(roomName, !hasHumidifier) },
-                                label = { Text("Humidifier", style = MaterialTheme.typography.labelSmall) },
+                                label = { Text(stringResource(R.string.chip_humidifier), style = MaterialTheme.typography.labelSmall) },
                                 leadingIcon = {
                                     Icon(
                                         Icons.Filled.WaterDrop,
@@ -746,9 +747,9 @@ fun SeasonalNutritionRepotCard(
                 )
                 Spacer(Modifier.width(8.dp))
                 Column {
-                    Text("Seasonal Feeding & Repotting", style = MaterialTheme.typography.titleLarge)
+                    Text(stringResource(R.string.seasonal_title), style = MaterialTheme.typography.titleLarge)
                     Text(
-                        text = "Low-noise growing-season cadence with winter dormancy guard",
+                        text = stringResource(R.string.seasonal_sub),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -773,7 +774,7 @@ fun SeasonalNutritionRepotCard(
                             modifier = Modifier.size(16.dp)
                         )
                         Text(
-                            text = "Fertilizer · ${fertStatus.label}",
+                            text = stringResource(R.string.label_fertilizer, fertStatus.label),
                             style = MaterialTheme.typography.titleSmall,
                             color = if (fertStatus.isDue) StatusWatch else MaterialTheme.colorScheme.onSurface
                         )
@@ -792,7 +793,7 @@ fun SeasonalNutritionRepotCard(
                     contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
                     modifier = Modifier.heightIn(min = 48.dp).testTag("log_fertilized_button")
                 ) {
-                    Text("Log Fed")
+                    Text(stringResource(R.string.btn_log_fed))
                 }
             }
 
@@ -816,7 +817,7 @@ fun SeasonalNutritionRepotCard(
                             modifier = Modifier.size(16.dp)
                         )
                         Text(
-                            text = "Repotting · ${repotStatus.label}",
+                            text = stringResource(R.string.label_repotting, repotStatus.label),
                             style = MaterialTheme.typography.titleSmall,
                             color = if (repotStatus.isDue) StatusWatch else MaterialTheme.colorScheme.onSurface
                         )
@@ -835,7 +836,7 @@ fun SeasonalNutritionRepotCard(
                     contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
                     modifier = Modifier.heightIn(min = 48.dp).testTag("log_repotted_button")
                 ) {
-                    Text("Repotted")
+                    Text(stringResource(R.string.btn_repotted))
                 }
             }
         }

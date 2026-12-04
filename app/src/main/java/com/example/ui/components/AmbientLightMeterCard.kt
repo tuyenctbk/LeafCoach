@@ -67,8 +67,10 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
+import com.example.R
 import com.example.data.BotanicalCatalog
 import com.example.data.BotanicalSpecies
 import com.example.data.local.PlantEntity
@@ -123,7 +125,7 @@ fun AmbientLightMeterCard(
             cameraActive = true
         } else {
             cameraActive = false
-            cameraErrorMsg = "Camera permission is needed for optical light metering. You can also use Sensor mode below."
+            cameraErrorMsg = context.getString(R.string.light_cam_denied)
         }
     }
 
@@ -245,9 +247,9 @@ fun AmbientLightMeterCard(
                     )
                     Spacer(Modifier.width(8.dp))
                     Column {
-                        Text("Ambient Light Meter", style = MaterialTheme.typography.titleLarge)
+                        Text(stringResource(R.string.tool_light_meter), style = MaterialTheme.typography.titleLarge)
                         Text(
-                            text = "Camera optical meter & plant suitability check",
+                            text = stringResource(R.string.light_subtitle),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -288,7 +290,7 @@ fun AmbientLightMeterCard(
                     leadingIcon = {
                         Icon(Icons.Filled.CameraAlt, contentDescription = null, modifier = Modifier.size(16.dp))
                     },
-                    label = { Text("Camera Meter") },
+                    label = { Text(stringResource(R.string.light_mode_camera)) },
                     modifier = Modifier.testTag("light_source_camera_chip")
                 )
                 FilterChip(
@@ -300,7 +302,7 @@ fun AmbientLightMeterCard(
                     leadingIcon = {
                         Icon(Icons.Filled.Sensors, contentDescription = null, modifier = Modifier.size(16.dp))
                     },
-                    label = { Text(if (lightSensor != null) "Lux Sensor" else "Estimator") },
+                    label = { Text(if (lightSensor != null) stringResource(R.string.light_mode_sensor) else stringResource(R.string.light_mode_estimator)) },
                     modifier = Modifier.testTag("light_source_sensor_chip")
                 )
             }
@@ -327,7 +329,7 @@ fun AmbientLightMeterCard(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            text = "Aim from your plant's spot toward the nearest window",
+                            text = stringResource(R.string.light_aim_hint),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.weight(1f)
@@ -342,7 +344,7 @@ fun AmbientLightMeterCard(
                                 .heightIn(min = 48.dp)
                                 .testTag("stop_camera_meter_button")
                         ) {
-                            Text("Stop")
+                            Text(stringResource(R.string.action_stop))
                         }
                     }
                 } else {
@@ -364,12 +366,12 @@ fun AmbientLightMeterCard(
                                 modifier = Modifier.size(34.dp)
                             )
                             Text(
-                                text = "Measure Spot Light with Your Camera",
+                                text = stringResource(R.string.light_cta_title),
                                 style = MaterialTheme.typography.titleMedium,
                                 color = MaterialTheme.colorScheme.onSurface
                             )
                             Text(
-                                text = "Uses real-time camera exposure & luminance to calculate Lux and check if this exact spot suits your plant.",
+                                text = stringResource(R.string.light_cta_body),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -390,7 +392,7 @@ fun AmbientLightMeterCard(
                             ) {
                                 Icon(Icons.Filled.CameraAlt, contentDescription = null, modifier = Modifier.size(18.dp))
                                 Spacer(Modifier.width(8.dp))
-                                Text(if (hasCameraPermission) "Start Camera Light Meter" else "Allow Camera & Measure")
+                                Text(if (hasCameraPermission) stringResource(R.string.light_btn_start) else stringResource(R.string.light_btn_allow))
                             }
                             AnimatedVisibility(visible = !cameraErrorMsg.isNullOrBlank()) {
                                 Text(
@@ -404,7 +406,7 @@ fun AmbientLightMeterCard(
                 }
             } else if (lightSensor == null) {
                 Text(
-                    text = "No hardware lux sensor detected — estimate by nearest window:",
+                    text = stringResource(R.string.light_no_sensor),
                     style = MaterialTheme.typography.labelMedium
                 )
                 Row(
@@ -415,7 +417,7 @@ fun AmbientLightMeterCard(
                         FilterChip(
                             selected = windowDirection == dir,
                             onClick = { windowDirection = dir },
-                            label = { Text("$dir Window") }
+                            label = { Text(stringResource(R.string.light_window, dir)) }
                         )
                     }
                 }
@@ -455,7 +457,7 @@ fun AmbientLightMeterCard(
                         )
                         Spacer(Modifier.width(6.dp))
                         Text(
-                            text = "Check Suitability for Plant Type",
+                            text = stringResource(R.string.light_suitability_title),
                             style = MaterialTheme.typography.titleMedium
                         )
                     }
@@ -463,7 +465,7 @@ fun AmbientLightMeterCard(
                     OutlinedTextField(
                         value = speciesQuery,
                         onValueChange = { speciesQuery = it },
-                        placeholder = { Text("Filter species (e.g., Monstera, Calathea, Basil)…") },
+                        placeholder = { Text(stringResource(R.string.light_filter_hint)) },
                         leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null, modifier = Modifier.size(18.dp)) },
                         trailingIcon = {
                             if (speciesQuery.isNotEmpty()) {
@@ -471,7 +473,7 @@ fun AmbientLightMeterCard(
                                     onClick = { speciesQuery = "" },
                                     modifier = Modifier.size(48.dp)
                                 ) {
-                                    Icon(Icons.Filled.Close, contentDescription = "Clear plant filter")
+                                    Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.action_clear))
                                 }
                             }
                         },
@@ -507,20 +509,20 @@ fun AmbientLightMeterCard(
             // Save Calibration to Greenhouse (Single Plant or Entire Room)
             if (plants.isNotEmpty()) {
                 Text(
-                    text = "Save reading to calibrate watering cadence:",
+                    text = stringResource(R.string.light_save_title),
                     style = MaterialTheme.typography.titleSmall
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     FilterChip(
                         selected = lightTargetMode == "PLANT",
                         onClick = { lightTargetMode = "PLANT" },
-                        label = { Text("Single Plant") },
+                        label = { Text(stringResource(R.string.light_target_plant)) },
                         modifier = Modifier.testTag("light_mode_plant_chip")
                     )
                     FilterChip(
                         selected = lightTargetMode == "ROOM",
                         onClick = { lightTargetMode = "ROOM" },
-                        label = { Text("Entire Room") },
+                        label = { Text(stringResource(R.string.light_target_room)) },
                         modifier = Modifier.testTag("light_mode_room_chip")
                     )
                 }
@@ -555,7 +557,7 @@ fun AmbientLightMeterCard(
                             .heightIn(min = 48.dp)
                             .testTag("save_light_reading_button")
                     ) {
-                        Text("Save $activeLux lx to ${selectedPlantForLight?.name ?: "Plant"}")
+                        Text(stringResource(R.string.light_btn_save_plant, activeLux, selectedPlantForLight?.name ?: ""))
                     }
                 } else {
                     Row(
@@ -583,7 +585,7 @@ fun AmbientLightMeterCard(
                             .heightIn(min = 48.dp)
                             .testTag("save_room_light_button")
                     ) {
-                        Text("Calibrate ${activeRoomForLight ?: "Room"} ($activeLux lx)")
+                        Text(stringResource(R.string.light_btn_save_room, activeRoomForLight ?: "", activeLux))
                     }
                 }
             }
@@ -658,15 +660,15 @@ private fun PlantSuitabilityVerdictBanner(
                 markerColor = accent
             )
 
-            val rangeLabel = if (showFootCandles) {
+            val rangeStr = if (showFootCandles) {
                 val minFc = CameraLightMeterEngine.luxToFootCandles(suitability.idealMinLux)
                 val maxFc = CameraLightMeterEngine.luxToFootCandles(suitability.idealMaxLux)
-                "Ideal for ${suitability.species.commonName}: $minFc–$maxFc fc"
+                "$minFc–$maxFc fc"
             } else {
-                "Ideal for ${suitability.species.commonName}: ${suitability.idealMinLux}–${suitability.idealMaxLux} lx"
+                "${suitability.idealMinLux}–${suitability.idealMaxLux} lx"
             }
             Text(
-                text = rangeLabel,
+                text = stringResource(R.string.light_ideal_for, suitability.species.commonName, rangeStr),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -680,7 +682,7 @@ private fun PlantSuitabilityVerdictBanner(
             if (suitability.alternatives.isNotEmpty()) {
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text(
-                        text = "Plants that thrive in this exact light:",
+                        text = stringResource(R.string.light_thrive_here),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )

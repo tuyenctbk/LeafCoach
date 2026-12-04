@@ -75,6 +75,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.view.WindowInsetsControllerCompat
@@ -121,16 +122,16 @@ private const val ROUTE_PLANT_DETAIL = "plant/{plantId}"
 
 private data class TopDestination(
     val route: String,
-    val label: String,
+    val labelResId: Int,
     val selectedIcon: ImageVector,
     val unselectedIcon: ImageVector
 )
 
 private val TOP_DESTINATIONS = listOf(
-    TopDestination(ROUTE_TODAY, "Today", Icons.Filled.WaterDrop, Icons.Outlined.WaterDrop),
-    TopDestination(ROUTE_DOCTOR, "Doctor", Icons.Filled.AutoAwesome, Icons.Outlined.AutoAwesome),
-    TopDestination(ROUTE_GARDEN, "Garden", Icons.Filled.Eco, Icons.Outlined.Eco),
-    TopDestination(ROUTE_TOOLS, "Tools", Icons.Filled.Build, Icons.Outlined.Build)
+    TopDestination(ROUTE_TODAY, R.string.nav_today, Icons.Filled.WaterDrop, Icons.Outlined.WaterDrop),
+    TopDestination(ROUTE_DOCTOR, R.string.nav_doctor, Icons.Filled.AutoAwesome, Icons.Outlined.AutoAwesome),
+    TopDestination(ROUTE_GARDEN, R.string.nav_garden, Icons.Filled.Eco, Icons.Outlined.Eco),
+    TopDestination(ROUTE_TOOLS, R.string.nav_tools, Icons.Filled.Build, Icons.Outlined.Build)
 )
 
 class MainActivity : ComponentActivity() {
@@ -300,8 +301,8 @@ private fun LeafCoachAppShell(
     LaunchedEffect(Unit) {
         gardenViewModel.milestoneReached.collect { milestone ->
             val result = snackbarHostState.showSnackbar(
-                message = "$milestone plant care wins! Enjoying offline LeafCoach?",
-                actionLabel = "Support",
+                message = context.getString(R.string.snackbar_milestone, milestone),
+                actionLabel = context.getString(R.string.action_support),
                 duration = SnackbarDuration.Long
             )
             if (result == SnackbarResult.ActionPerformed) {
@@ -361,23 +362,27 @@ private fun LeafCoachAppShell(
                     TopAppBar(
                         title = {
                             val titleText = when (currentRoute) {
-                                ROUTE_DOCTOR -> "Plant Doctor"
-                                ROUTE_GARDEN -> "My Garden"
-                                ROUTE_TOOLS -> "Greenhouse Tools"
-                                else -> "LeafCoach"
+                                ROUTE_DOCTOR -> stringResource(R.string.doctor_title)
+                                ROUTE_GARDEN -> stringResource(R.string.title_my_garden)
+                                ROUTE_TOOLS -> stringResource(R.string.tools_title)
+                                else -> stringResource(R.string.app_name)
                             }
                             val subtitleText = when (currentRoute) {
                                 ROUTE_DOCTOR -> if (quotaSnapshot.isUsingByok) {
-                                    "BYOK Gemini Active"
+                                    stringResource(R.string.subtitle_byok_active)
                                 } else {
-                                    "${quotaSnapshot.visionRemaining}/${quotaSnapshot.totalVisionAllowance} free scans today"
+                                    stringResource(
+                                        R.string.subtitle_scans_today,
+                                        quotaSnapshot.visionRemaining,
+                                        quotaSnapshot.totalVisionAllowance
+                                    )
                                 }
-                                ROUTE_GARDEN -> "${gardenState.allPlants.size} plant${if (gardenState.allPlants.size == 1) "" else "s"} tracked"
-                                ROUTE_TOOLS -> "Sensors, Quota & Safety"
+                                ROUTE_GARDEN -> stringResource(R.string.subtitle_plants_count, gardenState.allPlants.size)
+                                ROUTE_TOOLS -> stringResource(R.string.subtitle_tools)
                                 else -> when {
-                                    gardenState.allPlants.isEmpty() -> "Offline Botanical Care"
-                                    gardenState.dueTodayOrOverdue.isEmpty() -> "All plants hydrated"
-                                    else -> "${gardenState.dueTodayOrOverdue.size} soil check${if (gardenState.dueTodayOrOverdue.size == 1) "" else "s"} due"
+                                    gardenState.allPlants.isEmpty() -> stringResource(R.string.subtitle_offline_care)
+                                    gardenState.dueTodayOrOverdue.isEmpty() -> stringResource(R.string.subtitle_all_hydrated)
+                                    else -> stringResource(R.string.subtitle_checks_due, gardenState.dueTodayOrOverdue.size)
                                 }
                             }
                             Row(
@@ -427,12 +432,12 @@ private fun LeafCoachAppShell(
                                     ) {
                                         Icon(
                                             imageVector = Icons.Filled.Verified,
-                                            contentDescription = "Active Supporter badge",
+                                            contentDescription = stringResource(R.string.cd_supporter_badge),
                                             tint = StatusThriving,
                                             modifier = Modifier.size(16.dp)
                                         )
                                         Text(
-                                            text = "Supporter",
+                                            text = stringResource(R.string.badge_supporter),
                                             style = MaterialTheme.typography.labelMedium,
                                             color = StatusThriving
                                         )
@@ -447,7 +452,7 @@ private fun LeafCoachAppShell(
                                 ) {
                                     Icon(
                                         imageVector = Icons.Filled.Favorite,
-                                        contentDescription = "Support LeafCoach",
+                                        contentDescription = stringResource(R.string.cd_support_app),
                                         tint = MaterialTheme.colorScheme.secondary
                                     )
                                 }
@@ -475,6 +480,7 @@ private fun LeafCoachAppShell(
                                 selected = selected,
                                 onClick = { navigateTopLevel(dest.route) },
                                 icon = {
+                                    val destLabel = stringResource(dest.labelResId)
                                     BadgedBox(
                                         badge = {
                                             if (badgeCount > 0) {
@@ -492,11 +498,11 @@ private fun LeafCoachAppShell(
                                     ) {
                                         Icon(
                                             imageVector = if (selected) dest.selectedIcon else dest.unselectedIcon,
-                                            contentDescription = dest.label
+                                            contentDescription = destLabel
                                         )
                                     }
                                 },
-                                label = { Text(dest.label) },
+                                label = { Text(stringResource(dest.labelResId)) },
                                 modifier = Modifier.testTag("nav_${dest.route}")
                             )
                         }
@@ -522,6 +528,7 @@ private fun LeafCoachAppShell(
                                 selected = selected,
                                 onClick = { navigateTopLevel(dest.route) },
                                 icon = {
+                                    val destLabel = stringResource(dest.labelResId)
                                     BadgedBox(
                                         badge = {
                                             if (badgeCount > 0) {
@@ -539,11 +546,11 @@ private fun LeafCoachAppShell(
                                     ) {
                                         Icon(
                                             imageVector = if (selected) dest.selectedIcon else dest.unselectedIcon,
-                                            contentDescription = dest.label
+                                            contentDescription = destLabel
                                         )
                                     }
                                 },
-                                label = { Text(dest.label) },
+                                label = { Text(stringResource(dest.labelResId)) },
                                 modifier = Modifier.testTag("rail_${dest.route}")
                             )
                         }

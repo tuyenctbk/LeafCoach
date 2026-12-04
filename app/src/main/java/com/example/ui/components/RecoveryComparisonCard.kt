@@ -49,9 +49,11 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import coil.compose.AsyncImage
+import com.example.R
 import com.example.data.local.DiagnosisEntity
 import com.example.data.local.HealthStatus
 import com.example.data.local.PlantEntity
@@ -147,9 +149,9 @@ fun RecoveryComparisonCard(
                 )
                 Spacer(Modifier.width(8.dp))
                 Column(modifier = Modifier.weight(1f)) {
-                    Text("Day-7 Recovery Check", style = MaterialTheme.typography.titleLarge)
+                    Text(stringResource(R.string.recovery_title), style = MaterialTheme.typography.titleLarge)
                     Text(
-                        text = "Compare Day-1 (${beforeDiagnosis.primaryIssue}) vs. today",
+                        text = stringResource(R.string.recovery_sub, beforeDiagnosis.primaryIssue),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -166,7 +168,7 @@ fun RecoveryComparisonCard(
                     verticalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
                     Text(
-                        text = "BEFORE ($beforeDateLabel)",
+                        text = stringResource(R.string.recovery_before, beforeDateLabel),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -179,7 +181,7 @@ fun RecoveryComparisonCard(
                     ) {
                         AsyncImage(
                             model = beforeDiagnosis.photoUri,
-                            contentDescription = "Before diagnosis photo",
+                            contentDescription = stringResource(R.string.recovery_before, beforeDateLabel),
                             contentScale = ContentScale.Crop,
                             modifier = Modifier.fillMaxSize()
                         )
@@ -191,7 +193,7 @@ fun RecoveryComparisonCard(
                     verticalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
                     Text(
-                        text = "TODAY (FOLLOW-UP)",
+                        text = stringResource(R.string.recovery_today),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.primary
                     )
@@ -206,13 +208,13 @@ fun RecoveryComparisonCard(
                         if (afterPhotoUri != null) {
                             AsyncImage(
                                 model = afterPhotoUri,
-                                contentDescription = "Follow-up recovery photo",
+                                contentDescription = stringResource(R.string.recovery_today),
                                 contentScale = ContentScale.Crop,
                                 modifier = Modifier.fillMaxSize()
                             )
                         } else {
                             Text(
-                                text = "Snap or pick\ntoday's photo",
+                                text = stringResource(R.string.recovery_tap_photo),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -233,7 +235,7 @@ fun RecoveryComparisonCard(
                 ) {
                     Icon(Icons.Filled.CameraAlt, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(6.dp))
-                    Text("Camera")
+                    Text(stringResource(R.string.action_camera))
                 }
                 OutlinedButton(
                     onClick = {
@@ -246,13 +248,13 @@ fun RecoveryComparisonCard(
                 ) {
                     Icon(Icons.Filled.PhotoLibrary, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(6.dp))
-                    Text("Gallery")
+                    Text(stringResource(R.string.action_gallery))
                 }
             }
 
             AnimatedVisibility(visible = cameraPermissionDenied) {
                 Text(
-                    text = "Camera permission was denied. Tap Gallery to choose a follow-up photo without needing camera access.",
+                    text = stringResource(R.string.recovery_cam_denied),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.secondary
                 )
@@ -275,18 +277,18 @@ fun RecoveryComparisonCard(
                         modifier = Modifier.size(18.dp)
                     )
                     Spacer(Modifier.width(8.dp))
-                    Text("Comparing Before & After…")
+                    Text(stringResource(R.string.recovery_comparing))
                 } else {
                     Icon(Icons.Filled.AutoAwesome, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(8.dp))
-                    Text("Compare Recovery with Vision AI")
+                    Text(stringResource(R.string.recovery_btn_ai))
                 }
             }
 
             // Zero-credit offline self-check fallback buttons
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(
-                    text = "Or log an instant 0-credit visual check:",
+                    text = stringResource(R.string.recovery_self_label),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -300,7 +302,7 @@ fun RecoveryComparisonCard(
                         shape = RoundedCornerShape(12.dp),
                         modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("recovery_self_improving")
                     ) {
-                        Text("Better", style = MaterialTheme.typography.labelMedium, color = StatusThriving)
+                        Text(stringResource(R.string.recovery_better), style = MaterialTheme.typography.labelMedium, color = StatusThriving)
                     }
                     OutlinedButton(
                         onClick = { onOfflineSelfCheck("STABLE", HealthStatus.WATCH) },
@@ -308,7 +310,7 @@ fun RecoveryComparisonCard(
                         shape = RoundedCornerShape(12.dp),
                         modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("recovery_self_stable")
                     ) {
-                        Text("Same", style = MaterialTheme.typography.labelMedium, color = StatusWatch)
+                        Text(stringResource(R.string.recovery_same), style = MaterialTheme.typography.labelMedium, color = StatusWatch)
                     }
                     OutlinedButton(
                         onClick = { onOfflineSelfCheck("WORSENING", HealthStatus.NEEDS_CARE) },
@@ -316,7 +318,7 @@ fun RecoveryComparisonCard(
                         shape = RoundedCornerShape(12.dp),
                         modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("recovery_self_worsening")
                     ) {
-                        Text("Worse", style = MaterialTheme.typography.labelMedium, color = StatusUrgent)
+                        Text(stringResource(R.string.recovery_worse), style = MaterialTheme.typography.labelMedium, color = StatusUrgent)
                     }
                 }
             }
@@ -369,7 +371,7 @@ fun RecoveryComparisonCard(
                                 onClick = onClearResult,
                                 modifier = Modifier.align(Alignment.End)
                             ) {
-                                Text("Dismiss")
+                                Text(stringResource(R.string.action_dismiss))
                             }
                         }
                     }

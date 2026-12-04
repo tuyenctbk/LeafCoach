@@ -66,8 +66,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
+import com.example.R
 import com.example.data.BotanicalCatalog
 import com.example.data.BotanicalSpecies
 import com.example.data.CareScheduleEngine
@@ -132,8 +134,8 @@ fun GardenScreen(
     ) {
         item {
             BotanicalSectionHeader(
-                title = "My Greenhouse",
-                subtitle = "${plants.size} plant${if (plants.size == 1) "" else "s"} tracked locally on-device",
+                title = stringResource(R.string.garden_title),
+                subtitle = stringResource(R.string.garden_subtitle, plants.size),
                 trailing = {
                     Button(
                         onClick = { onOpenAddPlant(null) },
@@ -142,7 +144,7 @@ fun GardenScreen(
                     ) {
                         Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(4.dp))
-                        Text("Add")
+                        Text(stringResource(R.string.action_add))
                     }
                 }
             )
@@ -153,7 +155,7 @@ fun GardenScreen(
                 OutlinedTextField(
                     value = searchQuery,
                     onValueChange = { searchQuery = it },
-                    placeholder = { Text("Search by nickname, species, or room…") },
+                    placeholder = { Text(stringResource(R.string.search_garden_hint)) },
                     leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
                     trailingIcon = {
                         if (searchQuery.isNotEmpty()) {
@@ -161,7 +163,7 @@ fun GardenScreen(
                                 onClick = { searchQuery = "" },
                                 modifier = Modifier.size(48.dp)
                             ) {
-                                Icon(Icons.Filled.Close, contentDescription = "Clear search")
+                                Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.action_clear))
                             }
                         }
                     },
@@ -178,17 +180,17 @@ fun GardenScreen(
                     FilterChip(
                         selected = filterMode == "ALL",
                         onClick = { filterMode = "ALL" },
-                        label = { Text("All (${plants.size})") }
+                        label = { Text(stringResource(R.string.filter_all, plants.size)) }
                     )
                     FilterChip(
                         selected = filterMode == "WATCH",
                         onClick = { filterMode = "WATCH" },
-                        label = { Text("Needs Attention") }
+                        label = { Text(stringResource(R.string.filter_needs_care)) }
                     )
                     FilterChip(
                         selected = filterMode == "PET_SAFE",
                         onClick = { filterMode = "PET_SAFE" },
-                        label = { Text("Verified Pet-Safe") }
+                        label = { Text(stringResource(R.string.filter_pet_safe)) }
                     )
                 }
             }
@@ -218,14 +220,14 @@ fun GardenScreen(
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         Text(
-                            text = if (plants.isEmpty()) "No plants added yet" else "No matching plants",
+                            text = if (plants.isEmpty()) stringResource(R.string.empty_no_plants) else stringResource(R.string.empty_no_matches),
                             style = MaterialTheme.typography.titleLarge
                         )
                         Text(
                             text = if (plants.isEmpty()) {
-                                "Tap Add above to log your first houseplant with its pot, soil, and drainage profile."
+                                stringResource(R.string.empty_add_hint)
                             } else {
-                                "Try clearing your search filter."
+                                stringResource(R.string.empty_clear_filter)
                             },
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -320,10 +322,10 @@ private fun GardenPlantCard(
                     }
                     if (speciesMatch != null) {
                         val (petColor, petLabel) = when (speciesMatch.petSafety) {
-                            PetSafetyLevel.PET_SAFE -> StatusThriving to "Pet-Safe"
-                            PetSafetyLevel.TOXIC_IRRITANT -> StatusWatch to "Toxic"
-                            PetSafetyLevel.HIGHLY_TOXIC -> StatusUrgent to "Severe"
-                            PetSafetyLevel.UNKNOWN -> MaterialTheme.colorScheme.outline to "Check"
+                            PetSafetyLevel.PET_SAFE -> StatusThriving to stringResource(R.string.pet_safe)
+                            PetSafetyLevel.TOXIC_IRRITANT -> StatusWatch to stringResource(R.string.pet_toxic)
+                            PetSafetyLevel.HIGHLY_TOXIC -> StatusUrgent to stringResource(R.string.pet_severe)
+                            PetSafetyLevel.UNKNOWN -> MaterialTheme.colorScheme.outline to stringResource(R.string.pet_check)
                         }
                         Surface(
                             color = petColor.copy(alpha = 0.14f),
@@ -570,7 +572,8 @@ fun PlantFormBottomSheet(
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
             Text(
-                text = if (isEdit) "Edit ${existingPlant?.name}" else "Add Plant to Greenhouse",
+                text = if (isEdit) stringResource(R.string.form_edit_title, existingPlant?.name.orEmpty())
+                else stringResource(R.string.form_add_title),
                 style = MaterialTheme.typography.headlineMedium
             )
 
@@ -598,12 +601,12 @@ fun PlantFormBottomSheet(
                             )
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
-                                    text = "Snap-to-Add Auto-Fill (Eco Lite AI)",
+                                    text = stringResource(R.string.snap_title),
                                     style = MaterialTheme.typography.titleSmall,
                                     color = MaterialTheme.colorScheme.onPrimaryContainer
                                 )
                                 Text(
-                                    text = "Snap your potted plant to auto-detect species, pot, soil & ASPCA pet safety.",
+                                    text = stringResource(R.string.snap_subtitle),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.85f)
                                 )
@@ -622,7 +625,7 @@ fun PlantFormBottomSheet(
                             ) {
                                 Icon(Icons.Filled.CameraAlt, contentDescription = null, modifier = Modifier.size(16.dp))
                                 Spacer(Modifier.width(6.dp))
-                                Text("Snap Plant")
+                                Text(stringResource(R.string.snap_btn_camera))
                             }
                             OutlinedButton(
                                 onClick = {
@@ -636,13 +639,13 @@ fun PlantFormBottomSheet(
                             ) {
                                 Icon(Icons.Filled.PhotoLibrary, contentDescription = null, modifier = Modifier.size(16.dp))
                                 Spacer(Modifier.width(6.dp))
-                                Text("Pick Photo")
+                                Text(stringResource(R.string.snap_btn_gallery))
                             }
                         }
 
                         AnimatedVisibility(visible = snapCameraDenied) {
                             Text(
-                                text = "Camera permission was denied. Tap Pick Photo to auto-fill using the zero-permission Photo Picker.",
+                                text = stringResource(R.string.snap_cam_denied),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.secondary
                             )
@@ -656,7 +659,7 @@ fun PlantFormBottomSheet(
                                 ) {
                                     CircularProgressIndicator(strokeWidth = 2.dp, modifier = Modifier.size(16.dp))
                                     Text(
-                                        text = "Identifying species, pot & soil mix…",
+                                        text = stringResource(R.string.snap_identifying),
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.primary
                                     )
@@ -670,7 +673,7 @@ fun PlantFormBottomSheet(
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
                                     Text(
-                                        text = "Auto-filled ${snapToAddState.result.commonName}! Review below.",
+                                        text = stringResource(R.string.snap_filled, snapToAddState.result.commonName),
                                         style = MaterialTheme.typography.labelMedium,
                                         color = StatusThriving,
                                         modifier = Modifier.weight(1f)
@@ -722,8 +725,8 @@ fun PlantFormBottomSheet(
                     Icon(Icons.Filled.PhotoLibrary, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(8.dp))
                     Text(
-                        if (pickedPhotoUri == null && existingPlant?.photoUri == null) "Add Photo (Optional)"
-                        else "Change Photo"
+                        if (pickedPhotoUri == null && existingPlant?.photoUri == null) stringResource(R.string.btn_add_photo)
+                        else stringResource(R.string.btn_change_photo)
                     )
                 }
             }
@@ -731,8 +734,8 @@ fun PlantFormBottomSheet(
             OutlinedTextField(
                 value = name,
                 onValueChange = { name = it },
-                label = { Text("Plant Nickname *") },
-                placeholder = { Text("e.g., Monty the Monstera") },
+                label = { Text(stringResource(R.string.label_nickname)) },
+                placeholder = { Text(stringResource(R.string.hint_nickname)) },
                 singleLine = true,
                 shape = RoundedCornerShape(14.dp),
                 modifier = Modifier.fillMaxWidth().testTag("add_plant_name_input")
@@ -741,8 +744,8 @@ fun PlantFormBottomSheet(
             OutlinedTextField(
                 value = speciesText,
                 onValueChange = { speciesText = it },
-                label = { Text("Species *") },
-                placeholder = { Text("Type to filter 28+ species (e.g., Calathea, Orchid)") },
+                label = { Text(stringResource(R.string.label_species)) },
+                placeholder = { Text(stringResource(R.string.hint_species)) },
                 singleLine = true,
                 shape = RoundedCornerShape(14.dp),
                 modifier = Modifier.fillMaxWidth().testTag("add_plant_species_input")
@@ -782,14 +785,14 @@ fun PlantFormBottomSheet(
             OutlinedTextField(
                 value = roomLocation,
                 onValueChange = { roomLocation = it },
-                label = { Text("Spot / Room") },
-                placeholder = { Text("e.g., East Bedroom Shelf") },
+                label = { Text(stringResource(R.string.label_room)) },
+                placeholder = { Text(stringResource(R.string.hint_room)) },
                 singleLine = true,
                 shape = RoundedCornerShape(14.dp),
                 modifier = Modifier.fillMaxWidth().testTag("add_plant_room_input")
             )
 
-            Text("Pot Material", style = MaterialTheme.typography.titleSmall)
+            Text(stringResource(R.string.label_pot_material), style = MaterialTheme.typography.titleSmall)
             Row(
                 modifier = Modifier.horizontalScroll(rememberScrollState()),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -809,9 +812,9 @@ fun PlantFormBottomSheet(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Column(modifier = Modifier.weight(1f)) {
-                    Text("Pot Has Drainage Holes", style = MaterialTheme.typography.titleSmall)
+                    Text(stringResource(R.string.label_drainage), style = MaterialTheme.typography.titleSmall)
                     Text(
-                        text = if (hasDrainage) "Excess water can escape safely" else "Adds +2d root-rot buffer automatically",
+                        text = if (hasDrainage) stringResource(R.string.drainage_yes_hint) else stringResource(R.string.drainage_no_hint),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -828,8 +831,8 @@ fun PlantFormBottomSheet(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    Text("Pot Diameter", style = MaterialTheme.typography.titleSmall)
-                    Text("${potDiameter} inches", style = MaterialTheme.typography.labelSmall)
+                    Text(stringResource(R.string.label_pot_diameter), style = MaterialTheme.typography.titleSmall)
+                    Text(stringResource(R.string.value_inches, potDiameter), style = MaterialTheme.typography.labelSmall)
                 }
                 Slider(
                     value = potDiameter.toFloat(),
@@ -838,7 +841,7 @@ fun PlantFormBottomSheet(
                 )
             }
 
-            Text("Soil Mix", style = MaterialTheme.typography.titleSmall)
+            Text(stringResource(R.string.label_soil_mix), style = MaterialTheme.typography.titleSmall)
             Row(
                 modifier = Modifier.horizontalScroll(rememberScrollState()),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -857,8 +860,8 @@ fun PlantFormBottomSheet(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    Text("Species Base Water Cadence", style = MaterialTheme.typography.titleSmall)
-                    Text("Every ${baseWaterDays}d", style = MaterialTheme.typography.labelSmall)
+                    Text(stringResource(R.string.label_base_cadence), style = MaterialTheme.typography.titleSmall)
+                    Text(stringResource(R.string.every_days, baseWaterDays), style = MaterialTheme.typography.labelSmall)
                 }
                 Slider(
                     value = baseWaterDays.toFloat(),
@@ -873,9 +876,10 @@ fun PlantFormBottomSheet(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
-                        Text("Days Since Last Watered", style = MaterialTheme.typography.titleSmall)
+                        Text(stringResource(R.string.label_last_watered), style = MaterialTheme.typography.titleSmall)
                         Text(
-                            text = if (daysSinceLastWatered == 0) "Today" else "${daysSinceLastWatered}d ago",
+                            text = if (daysSinceLastWatered == 0) stringResource(R.string.value_today)
+                            else stringResource(R.string.value_days_ago, daysSinceLastWatered),
                             style = MaterialTheme.typography.labelSmall
                         )
                     }
@@ -894,12 +898,12 @@ fun PlantFormBottomSheet(
             ) {
                 Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(
-                        text = "Adaptive Moisture Check Cadence: Every ${liveSchedule.computedDays} days",
+                        text = stringResource(R.string.cadence_preview, liveSchedule.computedDays),
                         style = MaterialTheme.typography.titleSmall,
                         color = MaterialTheme.colorScheme.onPrimaryContainer
                     )
                     Text(
-                        text = "Calculated from species, ${potMaterial.label.lowercase()}, ${potDiameter}\" pot, ${soilMix.label.lowercase()}, drainage, and current daylight season.",
+                        text = stringResource(R.string.cadence_formula),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.85f)
                     )
@@ -909,8 +913,8 @@ fun PlantFormBottomSheet(
             OutlinedTextField(
                 value = notes,
                 onValueChange = { notes = it },
-                label = { Text("Care Notes (Optional)") },
-                placeholder = { Text("e.g., Prefers filtered water, rotate weekly") },
+                label = { Text(stringResource(R.string.label_notes)) },
+                placeholder = { Text(stringResource(R.string.hint_notes)) },
                 shape = RoundedCornerShape(14.dp),
                 modifier = Modifier.fillMaxWidth()
             )
@@ -964,9 +968,9 @@ fun PlantFormBottomSheet(
             ) {
                 Text(
                     when {
-                        isSaving -> "Saving…"
-                        isEdit -> "Save Changes"
-                        else -> "Save Plant Locally"
+                        isSaving -> stringResource(R.string.action_saving)
+                        isEdit -> stringResource(R.string.action_save_changes)
+                        else -> stringResource(R.string.btn_save_local)
                     }
                 )
             }
