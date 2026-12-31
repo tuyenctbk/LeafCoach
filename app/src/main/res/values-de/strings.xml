@@ -422,4 +422,16 @@
     <string name="notif_check_count_title">Erde von %1$d Pflanzen prüfen</string>
     <string name="notif_check_count_body">Prüfe 5 cm Erde für %1$s vor dem Gießen.</string>
     <string name="notif_more_suffix">+%1$d weitere</string>
+
+    <!-- Google Play In-App Updates -->
+    <string name="in_app_update_available_title">Update verfügbar</string>
+    <string name="in_app_update_available_desc">Eine neuere Version ist auf Google Play verfügbar.</string>
+    <string name="in_app_update_btn_update">Jetzt aktualisieren</string>
+    <string name="in_app_update_downloading">Update wird heruntergeladen…</string>
+    <string name="in_app_update_downloading_progress">Update wird heruntergeladen (%1$d%%)…</string>
+    <string name="in_app_update_ready_title">Update bereit zur Installation</string>
+    <string name="in_app_update_ready_desc">Starten Sie die App neu, um das Update abzuschließen.</string>
+    <string name="in_app_update_btn_restart">Neu starten</string>
+    <string name="in_app_update_btn_dismiss">Schließen</string>
+    <string name="in_app_update_installing">Update wird installiert…</string>
 </resources>

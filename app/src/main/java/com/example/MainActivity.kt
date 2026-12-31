@@ -1,5 +1,9 @@
 package com.example
 
+import androidx.activity.result.contract.ActivityResultContracts
+import com.example.update.InAppUpdateController
+import com.example.update.InAppUpdateHost
+
 import android.app.PendingIntent
 import android.content.Intent
 import android.nfc.NfcAdapter
@@ -142,6 +146,14 @@ private val TOP_DESTINATIONS = listOf(
 )
 
 class MainActivity : ComponentActivity() {
+    private lateinit var inAppUpdateController: InAppUpdateController
+
+    private val inAppUpdateLauncher = registerForActivityResult(
+        ActivityResultContracts.StartIntentSenderForResult()
+    ) { result ->
+        inAppUpdateController.handleActivityResult(result.resultCode)
+    }
+
 
     private lateinit var gardenViewModel: GardenViewModel
     private lateinit var doctorViewModel: PlantDoctorViewModel
@@ -153,6 +165,10 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
+        inAppUpdateController = InAppUpdateController(this).also {
+            it.attach(inAppUpdateLauncher)
+        }
+        inAppUpdateController.checkForUpdates(manual = false, autoLaunchFlow = true)
         // STEP 1 (REQUIRED): Configure App Check with launch intent BEFORE UI, ViewModels, or Firebase ops
         configureAppCheck(this, intent)
 
@@ -182,6 +198,8 @@ class MainActivity : ComponentActivity() {
         extractNotificationDeepLink(intent)
 
         setContent {
+            InAppUpdateHost(controller = inAppUpdateController) {
+
             LeafCoachTheme {
                 var showSplash by rememberSaveable { mutableStateOf(true) }
                 val isDark = isSystemInDarkTheme()
@@ -224,11 +242,14 @@ class MainActivity : ComponentActivity() {
                     }
                 }
             }
+        
+            }
         }
     }
 
     override fun onResume() {
         super.onResume()
+        if (::inAppUpdateController.isInitialized) inAppUpdateController.resumeStalledUpdateIfNeeded()
         val adapter = nfcAdapter ?: return
         if (adapter.isEnabled) {
             val intent = Intent(this, javaClass).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP)
@@ -269,6 +290,21 @@ class MainActivity : ComponentActivity() {
         if (::gardenViewModel.isInitialized) {
             gardenViewModel.handleScannedNfcTag(hexId)
         }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        if (::inAppUpdateController.isInitialized) inAppUpdateController.onStart()
+    }
+
+    override fun onStop() {
+        if (::inAppUpdateController.isInitialized) inAppUpdateController.onStop()
+        super.onStop()
+    }
+
+    override fun onDestroy() {
+        if (::inAppUpdateController.isInitialized) inAppUpdateController.onDestroy()
+        super.onDestroy()
     }
 }
 
